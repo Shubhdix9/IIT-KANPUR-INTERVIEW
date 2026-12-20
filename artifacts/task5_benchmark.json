@@ -1,0 +1,69 @@
+{
+  "operation": "Hybrid + Pairwise-Margin Reranker across Q01-Q10 (244 records / 1M words / 4,606 chunks)",
+  "hardware": {
+    "cpu": "Intel(R) Core(TM) i9-9980HK CPU @ 2.40GHz",
+    "logical_cores": 16,
+    "ram_gib": 32.0,
+    "python": "3.12.13",
+    "torch": "2.2.2",
+    "device": "cpu"
+  },
+  "repeats": 5,
+  "before_fp32_uncached": {
+    "run_latencies_ms": [
+      7999.94,
+      7468.94,
+      7556.21,
+      7568.22,
+      7599.72
+    ],
+    "mean_ms": 7638.61,
+    "median_ms": 7568.22,
+    "peak_rss_mib": 1111.93,
+    "quality": {
+      "avg_passage_recall_at_5": 0.3,
+      "avg_passage_mrr_at_5": 0.2333,
+      "avg_doc_mrr_at_5": 0.9333
+    }
+  },
+  "after_int8_uncached": {
+    "run_latencies_ms": [
+      7086.51,
+      7068.87,
+      7083.27,
+      7118.26,
+      7085.47
+    ],
+    "mean_ms": 7088.48,
+    "median_ms": 7085.47,
+    "peak_rss_mib": 1220.98,
+    "quality": {
+      "avg_passage_recall_at_5": 0.3,
+      "avg_passage_mrr_at_5": 0.2333,
+      "avg_doc_mrr_at_5": 0.9333
+    }
+  },
+  "int8_plus_warm_namespace_cache": {
+    "run_latencies_ms": [
+      7011.1,
+      0.23,
+      0.15,
+      0.15,
+      0.14
+    ],
+    "cold_run1_ms": 7011.1,
+    "warm_cache_median_ms": 0.15,
+    "mean_ms": 1402.35,
+    "peak_rss_mib": 1221.21,
+    "cache_hits": 40,
+    "cache_misses": 10,
+    "quality": {
+      "avg_passage_recall_at_5": 0.3,
+      "avg_passage_mrr_at_5": 0.2333,
+      "avg_doc_mrr_at_5": 0.9333
+    }
+  },
+  "int8_mean_latency_reduction_pct": 7.2,
+  "decision": "KEEP",
+  "scaling_analysis": "At 10x-100x corpus size (46k-460k chunks), Cross-Encoder reranking on CPU remains O(top_k) per query, while full-corpus Dense numpy dot-product and BM25 scoring become the first bottlenecks (O(N_chunks)). A GPU accelerates batch corpus embedding and Cross-Encoder forward passes (5x-15x), whereas BM25 inverted-index lookups and NamespaceCache hits gain little from a GPU; at 100k+ chunks, an ANN index (FAISS IVF/HNSW) is needed."
+}

@@ -1,0 +1,8 @@
+{
+  "record_count": 244,
+  "word_count": 1000000,
+  "chunk_count": 4606,
+  "dense_model_id": "BAAI/bge-small-en-v1.5",
+  "embedding_dim": 384,
+  "build_seconds": 345.92
+}

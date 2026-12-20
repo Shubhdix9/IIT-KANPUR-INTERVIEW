@@ -1,0 +1,294 @@
+{
+  "graph_record_ids": [
+    "sc-796c056cd27c4167",
+    "sc-7e4e483983b04ca5",
+    "sc-2438a5933b0f5db1",
+    "sc-efbf193a24e75f12",
+    "sc-4c4284c9c3e39208",
+    "sc-abaf0e20b5b849c1",
+    "sc-8fcec41b4f558d04",
+    "sc-cda23a965265eca6",
+    "statute-contract-extract",
+    "sc-ab2a746e4d3deaf9",
+    "statute-arbitration-extract",
+    "statute-limitation-extract"
+  ],
+  "graph_node_count": 27,
+  "graph_edge_count": 36,
+  "avg_off_passage_recall": 0.6667,
+  "avg_off_passage_mrr": 0.3333,
+  "avg_on_passage_recall": 0.6667,
+  "avg_on_passage_mrr": 0.3333,
+  "comparisons": [
+    {
+      "query_id": "Q01",
+      "question": "What limit does Section 74 place on compensation for a contractual penalty?",
+      "graph_off": {
+        "passage_recall_at_5": 0.0,
+        "passage_mrr_at_5": 0.0,
+        "doc_recall_at_5": 1.0,
+        "doc_mrr_at_5": 0.3333,
+        "top5_doc_ids": [
+          "sc-26aa2adfaf277f30",
+          "sc-7e4e483983b04ca5",
+          "sc-796c056cd27c4167",
+          "sc-2438a5933b0f5db1",
+          "sc-2b81e6d39b3451b3"
+        ],
+        "top5_chunk_ids": [
+          "sc-26aa2adfaf277f30::c0006",
+          "sc-7e4e483983b04ca5::c0008",
+          "sc-7e4e483983b04ca5::c0011",
+          "sc-26aa2adfaf277f30::c0007",
+          "sc-796c056cd27c4167::c0008"
+        ]
+      },
+      "graph_on": {
+        "passage_recall_at_5": 0.0,
+        "passage_mrr_at_5": 0.0,
+        "doc_recall_at_5": 1.0,
+        "doc_mrr_at_5": 0.25,
+        "top5_doc_ids": [
+          "sc-26aa2adfaf277f30",
+          "sc-2438a5933b0f5db1",
+          "sc-7e4e483983b04ca5",
+          "sc-796c056cd27c4167",
+          "sc-2b81e6d39b3451b3"
+        ],
+        "top5_chunk_ids": [
+          "sc-26aa2adfaf277f30::c0006",
+          "sc-2438a5933b0f5db1::c0028",
+          "sc-7e4e483983b04ca5::c0008",
+          "sc-7e4e483983b04ca5::c0011",
+          "sc-26aa2adfaf277f30::c0007"
+        ]
+      },
+      "answer_off": "Section 74 of the Contract Act provides: When a contract has been broken, if a sum is named in the contract as the amount to be paid in case of such breach, or if the contract contains any other stipulation by way of penalty, the party complaining of the breach is entitled, whether or not actual damage or loss is proved to have been caused thereby, to receive from the party who has broken the contract reasonable compensation not exceeding the amount so named or, as the case may be, the penalty stipulated for. [sc-26aa2adfaf277f30 \u00a76282-6796] The measure of damages in the case of breach of a stipulation by way of penalty is by Section 74 reasonable compensation not exceeding the penalty stipulated for. [sc-26aa2adfaf277f30 \u00a77616-7778] The Court also observed: \"It was urged that the section deals in terms with the right to receive from the party who has broken the contract reasonable compensation and not the right to forfeit what has already been received by the party aggrieved. [sc-26aa2adfaf277f30 \u00a77779-8026] \", and that, \"There is no ground for holding that the expression \"contract contains any other stipulation by way of penalty\" is limited to cases of stipulation in the nature of an agreement to pay money or deliver property on breach and does not comprehend covenants under which amounts paid or property delivered under the contract, which by the terms of the contract expressly or by clear implication are liable to be forfeited. [sc-26aa2adfaf277f30 \u00a79148-9578] There is however no warrant for the assumption made by some of the High Courts in India, that Section 74 applies only to cases where the aggrieved party is seeking to receive some amount on breach of contract and not to cases whereupon breach of contract an amount received under the contract is sought to be forfeited. [sc-26aa2adfaf277f30 \u00a78027-8346]",
+      "answer_on": "Section 74 of the Contract Act provides: When a contract has been broken, if a sum is named in the contract as the amount to be paid in case of such breach, or if the contract contains any other stipulation by way of penalty, the party complaining of the breach is entitled, whether or not actual damage or loss is proved to have been caused thereby, to receive from the party who has broken the contract reasonable compensation not exceeding the amount so named or, as the case may be, the penalty stipulated for. [sc-26aa2adfaf277f30 \u00a76282-6796] The measure of damages in the case of breach of a stipulation by way of penalty is by Section 74 reasonable compensation not exceeding the penalty stipulated for. [sc-26aa2adfaf277f30 \u00a77616-7778] The Court also observed: \"It was urged that the section deals in terms with the right to receive from the party who has broken the contract reasonable compensation and not the right to forfeit what has already been received by the party aggrieved. [sc-26aa2adfaf277f30 \u00a77779-8026] \", and that, \"There is no ground for holding that the expression \"contract contains any other stipulation by way of penalty\" is limited to cases of stipulation in the nature of an agreement to pay money or deliver property on breach and does not comprehend covenants under which amounts paid or property delivered under the contract, which by the terms of the contract expressly or by clear implication are liable to be forfeited. [sc-26aa2adfaf277f30 \u00a79148-9578] There is however no warrant for the assumption made by some of the High Courts in India, that Section 74 applies only to cases where the aggrieved party is seeking to receive some amount on breach of contract and not to cases whereupon breach of contract an amount received under the contract is sought to be forfeited. [sc-26aa2adfaf277f30 \u00a78027-8346]",
+      "trail_cards": [
+        {
+          "path": "sc-2438a5933b0f5db1 -> Indian Contract Act, 1872 :: Section 74 -> Query",
+          "edges": [
+            {
+              "source_node": "sc-2438a5933b0f5db1",
+              "relation": "MENTIONS_SECTION",
+              "target_node": "Indian Contract Act, 1872 :: Section 74",
+              "source_doc_id": "sc-2438a5933b0f5db1",
+              "offset_start": 48483,
+              "offset_end": 48725,
+              "supporting_text": "Dave submitted that it is settled law that for the breach of contract provisions of Section 74 of the Contract Act would be applicable and compensation / damages could be awarded only if the loss is suffered because of the breach of contract.",
+              "stance_note": "Mention does not imply judicial endorsement or current law"
+            }
+          ],
+          "target_doc_id": "sc-2438a5933b0f5db1"
+        },
+        {
+          "path": "sc-796c056cd27c4167 -> Indian Contract Act, 1872 :: Section 74 -> Query",
+          "edges": [
+            {
+              "source_node": "sc-796c056cd27c4167",
+              "relation": "MENTIONS_SECTION",
+              "target_node": "Indian Contract Act, 1872 :: Section 74",
+              "source_doc_id": "sc-796c056cd27c4167",
+              "offset_start": 23087,
+              "offset_end": 23323,
+              "supporting_text": "Section 74 of the Indian Contract Act deals with the measure of damages in two classes of cases (i) where the contract names a sum to be paid in case of breach and ii) where the contract contains any other stipulation by way of penalty.",
+              "stance_note": "Mention does not imply judicial endorsement or current law"
+            }
+          ],
+          "target_doc_id": "sc-796c056cd27c4167"
+        },
+        {
+          "path": "sc-7e4e483983b04ca5 -> Indian Contract Act, 1872 :: Section 74 -> Query",
+          "edges": [
+            {
+              "source_node": "sc-7e4e483983b04ca5",
+              "relation": "MENTIONS_SECTION",
+              "target_node": "Indian Contract Act, 1872 :: Section 74",
+              "source_doc_id": "sc-7e4e483983b04ca5",
+              "offset_start": 10296,
+              "offset_end": 10437,
+              "supporting_text": "Section 74 of the Contract Act provides: \"When a contract has been broken, if a sum is named in the contract as the amount to be paid in case",
+              "stance_note": "Mention does not imply judicial endorsement or current law"
+            }
+          ],
+          "target_doc_id": "sc-7e4e483983b04ca5"
+        },
+        {
+          "path": "sc-7e4e483983b04ca5 -> CITES_CASE -> sc-796c056cd27c4167",
+          "edges": [
+            {
+              "source_node": "sc-7e4e483983b04ca5",
+              "relation": "CITES_CASE",
+              "target_node": "sc-796c056cd27c4167",
+              "source_doc_id": "sc-7e4e483983b04ca5",
+              "offset_start": 2536,
+              "offset_end": 2775,
+              "supporting_text": "[933 E- F] Fateh Chand v. Balkishan Dass, [1964] 1 S.C.R. 515, relied on. Contrary view in Natesa Aiyar v. Appavu Padayachi,\n\n(1913) LL.R. 38 Mad. 178, Singer Manufacturing Co. v. Raja Prosad, (1909) I.L.R. 36 Cal. 960 and Manian Patter v.",
+              "stance_note": "Mention does not imply judicial endorsement or current law"
+            }
+          ],
+          "target_doc_id": "sc-796c056cd27c4167"
+        },
+        {
+          "path": "sc-7e4e483983b04ca5 -> CITES_CASE -> sc-796c056cd27c4167",
+          "edges": [
+            {
+              "source_node": "sc-7e4e483983b04ca5",
+              "relation": "CITES_CASE",
+              "target_node": "sc-796c056cd27c4167",
+              "source_doc_id": "sc-7e4e483983b04ca5",
+              "offset_start": 2536,
+              "offset_end": 2775,
+              "supporting_text": "[933 E- F] Fateh Chand v. Balkishan Dass, [1964] 1 S.C.R. 515, relied on. Contrary view in Natesa Aiyar v. Appavu Padayachi,\n\n(1913) LL.R. 38 Mad. 178, Singer Manufacturing Co. v. Raja Prosad, (1909) I.L.R. 36 Cal. 960 and Manian Patter v.",
+              "stance_note": "Mention does not imply judicial endorsement or current law"
+            }
+          ],
+          "target_doc_id": "sc-796c056cd27c4167"
+        }
+      ],
+      "unsuccessful_hops": [
+        {
+          "path": "Query -> Indian Contract Act, 1872 :: Section 74 -> statute-contract-extract",
+          "reason": "excluded_by_query_filters"
+        },
+        {
+          "path": "sc-7e4e483983b04ca5 -> Indian Contract Act, 1872 :: Section 74 -> statute-contract-extract",
+          "reason": "statute_excluded_by_court_or_date_filter"
+        },
+        {
+          "path": "sc-7e4e483983b04ca5 -> Indian Contract Act, 1872 :: Section 74 -> statute-contract-extract",
+          "reason": "statute_excluded_by_court_or_date_filter"
+        }
+      ]
+    },
+    {
+      "query_id": "Q04",
+      "question": "Does giving a no-dues certificate or accepting a final bill always prevent a contractor from raising a genuine further claim?",
+      "graph_off": {
+        "passage_recall_at_5": 1.0,
+        "passage_mrr_at_5": 0.5,
+        "doc_recall_at_5": 1.0,
+        "doc_mrr_at_5": 1.0,
+        "top5_doc_ids": [
+          "sc-efbf193a24e75f12",
+          "sc-ab2a746e4d3deaf9",
+          "sc-d49d61fc4803b680"
+        ],
+        "top5_chunk_ids": [
+          "sc-efbf193a24e75f12::c0013",
+          "sc-efbf193a24e75f12::c0015",
+          "sc-ab2a746e4d3deaf9::c0058",
+          "sc-ab2a746e4d3deaf9::c0056",
+          "sc-ab2a746e4d3deaf9::c0059"
+        ]
+      },
+      "graph_on": {
+        "passage_recall_at_5": 1.0,
+        "passage_mrr_at_5": 0.5,
+        "doc_recall_at_5": 1.0,
+        "doc_mrr_at_5": 1.0,
+        "top5_doc_ids": [
+          "sc-efbf193a24e75f12",
+          "sc-ab2a746e4d3deaf9",
+          "sc-d49d61fc4803b680"
+        ],
+        "top5_chunk_ids": [
+          "sc-efbf193a24e75f12::c0013",
+          "sc-efbf193a24e75f12::c0015",
+          "sc-ab2a746e4d3deaf9::c0058",
+          "sc-ab2a746e4d3deaf9::c0056",
+          "sc-ab2a746e4d3deaf9::c0059"
+        ]
+      },
+      "answer_off": "Having regard to the decision in Reshmi Constructions it can no longer be said that such a clause in the contract would be an absolute bar to a contractor raising claims which are genuine, even after the submission of such no-claim certificate. [sc-efbf193a24e75f12 \u00a712883-13127] Constructions, observed that such a clause in contract would not be an absolute bar to a contractor raising claims which were genuine, even after submission of a no-claim certificate. [sc-ab2a746e4d3deaf9 \u00a749278-49461] We are convinced from the materials on record that in the instant case the appellant also has a genuine claim which was considered in great detail by the arbitrator who was none other than the counsel of the respondent Railways. [sc-efbf193a24e75f12 \u00a713133-13361] (ii) Inasmuch as it is common that unless a discharge certificate is given in advance by the contractor, payment of bills are generally delayed, hence such a clause in the contract would not be an absolute bar to a contractor raising claims which are genuine at a later date even after submission of such \"No-claim Certificate\". [sc-efbf193a24e75f12 \u00a714633-14961] 5) In Ambica Constructions (supra) this Court considered a clause in the contract which required the contractor to give a no claim certificate in the form required by Railways after the final measurement is taken and provided that the contractor shall be debarred from disputing the correctness of the items covered by No claim certificate' or demanding a reference to arbitration in respect thereof. [sc-ab2a746e4d3deaf9 \u00a748758-49158]",
+      "answer_on": "Having regard to the decision in Reshmi Constructions it can no longer be said that such a clause in the contract would be an absolute bar to a contractor raising claims which are genuine, even after the submission of such no-claim certificate. [sc-efbf193a24e75f12 \u00a712883-13127] Constructions, observed that such a clause in contract would not be an absolute bar to a contractor raising claims which were genuine, even after submission of a no-claim certificate. [sc-ab2a746e4d3deaf9 \u00a749278-49461] We are convinced from the materials on record that in the instant case the appellant also has a genuine claim which was considered in great detail by the arbitrator who was none other than the counsel of the respondent Railways. [sc-efbf193a24e75f12 \u00a713133-13361] (ii) Inasmuch as it is common that unless a discharge certificate is given in advance by the contractor, payment of bills are generally delayed, hence such a clause in the contract would not be an absolute bar to a contractor raising claims which are genuine at a later date even after submission of such \"No-claim Certificate\". [sc-efbf193a24e75f12 \u00a714633-14961] 5) In Ambica Constructions (supra) this Court considered a clause in the contract which required the contractor to give a no claim certificate in the form required by Railways after the final measurement is taken and provided that the contractor shall be debarred from disputing the correctness of the items covered by No claim certificate' or demanding a reference to arbitration in respect thereof. [sc-ab2a746e4d3deaf9 \u00a748758-49158]",
+      "trail_cards": [],
+      "unsuccessful_hops": [
+        {
+          "path": "sc-ab2a746e4d3deaf9 -> Arbitration and Conciliation Act, 1996 :: Section 7 -> statute-arbitration-extract",
+          "reason": "statute_excluded_by_court_or_date_filter"
+        },
+        {
+          "path": "sc-ab2a746e4d3deaf9 -> Arbitration and Conciliation Act, 1996 :: Section 8 -> statute-arbitration-extract",
+          "reason": "statute_excluded_by_court_or_date_filter"
+        }
+      ]
+    },
+    {
+      "query_id": "Q09",
+      "question": "In the supplied Indian Contract Act extract, what compensation does Section 74 describe when a contract names a penalty or a sum payable on breach?",
+      "graph_off": {
+        "passage_recall_at_5": 1.0,
+        "passage_mrr_at_5": 0.5,
+        "doc_recall_at_5": 1.0,
+        "doc_mrr_at_5": 1.0,
+        "top5_doc_ids": [
+          "statute-contract-extract",
+          "statute-arbitration-extract",
+          "statute-limitation-extract"
+        ],
+        "top5_chunk_ids": [
+          "statute-contract-extract::c0001",
+          "statute-contract-extract::c0006",
+          "statute-contract-extract::c0009",
+          "statute-contract-extract::c0004",
+          "statute-contract-extract::c0007"
+        ]
+      },
+      "graph_on": {
+        "passage_recall_at_5": 1.0,
+        "passage_mrr_at_5": 0.5,
+        "doc_recall_at_5": 1.0,
+        "doc_mrr_at_5": 1.0,
+        "top5_doc_ids": [
+          "statute-contract-extract",
+          "statute-arbitration-extract",
+          "statute-limitation-extract"
+        ],
+        "top5_chunk_ids": [
+          "statute-contract-extract::c0001",
+          "statute-contract-extract::c0006",
+          "statute-contract-extract::c0009",
+          "statute-contract-extract::c0004",
+          "statute-contract-extract::c0007"
+        ]
+      },
+      "answer_off": "course of things from such breach, or which the parties knew, when they made the contract, to be likely to [statute-contract-extract \u00a72296-2402] Compensation for loss or damage caused by breach of contract. [statute-contract-extract \u00a71999-2060] contract, compensation for any loss or damage caused to him thereby, which naturally arose in the usual [statute-contract-extract \u00a72191-2294] C fails to perform his contract with A, who cannot procure other iron, and B, in consequence, rescinds the [statute-contract-extract \u00a77549-7655]",
+      "answer_on": "course of things from such breach, or which the parties knew, when they made the contract, to be likely to [statute-contract-extract \u00a72296-2402] Compensation for loss or damage caused by breach of contract. [statute-contract-extract \u00a71999-2060] contract, compensation for any loss or damage caused to him thereby, which naturally arose in the usual [statute-contract-extract \u00a72191-2294] C fails to perform his contract with A, who cannot procure other iron, and B, in consequence, rescinds the [statute-contract-extract \u00a77549-7655]",
+      "trail_cards": [
+        {
+          "path": "Query -> Indian Contract Act, 1872 :: Section 74 -> statute-contract-extract",
+          "edges": [
+            {
+              "source_node": "Indian Contract Act, 1872 :: Section 74",
+              "relation": "DEFINED_IN_STATUTE",
+              "target_node": "statute-contract-extract",
+              "source_doc_id": "statute-contract-extract",
+              "offset_start": 11960,
+              "offset_end": 12199,
+              "supporting_text": "74. Compensation for breach of contract where penalty stipulated for.\u20141[When a contract has \nbeen broken, if a sum is named in the contract as the amount to be paid in case of such breach, or if the \ncontract contains any other stipulation",
+              "stance_note": "Mention does not imply judicial endorsement or current law"
+            }
+          ],
+          "target_doc_id": "statute-contract-extract"
+        }
+      ],
+      "unsuccessful_hops": [
+        {
+          "path": "sc-2438a5933b0f5db1 -> Indian Contract Act, 1872 :: Section 74",
+          "reason": "excluded_by_query_filters"
+        },
+        {
+          "path": "sc-796c056cd27c4167 -> Indian Contract Act, 1872 :: Section 74",
+          "reason": "excluded_by_query_filters"
+        },
+        {
+          "path": "sc-7e4e483983b04ca5 -> Indian Contract Act, 1872 :: Section 74",
+          "reason": "excluded_by_query_filters"
+        }
+      ]
+    }
+  ],
+  "analysis": "Graph expansion links judgments mentioning Section 74 directly to statute-contract-extract and vice versa. When Hybrid already retrieves the target document at rank 1 (e.g., Q09), graph expansion preserves rank 1; on Q01, statute/case cross-links can surface statutory text at rank 2 (which is informative for the answer even if the gold anchor is the judgment itself, potentially shifting lower ranks if an extra doc enters top-5)."
+}

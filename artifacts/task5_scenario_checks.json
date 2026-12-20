@@ -1,0 +1,49 @@
+{
+  "scenario_count": 5,
+  "all_passed": true,
+  "results": [
+    {
+      "id": "duplicate",
+      "passed": true,
+      "detail": {
+        "status": "duplicate_exact_bytes",
+        "matched_doc_id": "statute-contract-hi",
+        "matched_version_id": "v1",
+        "bytes_sha256": "99f550c80981edcd063bc82d2a4fcb434e3257a435ed76bdda7ca1115752b74e",
+        "alias_added": "statute_contract_source_hi_duplicate.pdf"
+      }
+    },
+    {
+      "id": "revision",
+      "passed": true,
+      "detail": {
+        "petition_date": "missing",
+        "v2_date": "30 March 2026",
+        "old_v1_citation_superseded": true,
+        "newer_filename": "response_v2.pdf"
+      }
+    },
+    {
+      "id": "scope-a",
+      "passed": true,
+      "detail": "Client A reads matter-a + public only."
+    },
+    {
+      "id": "scope-b",
+      "passed": true,
+      "detail": {
+        "blocked_a_meeting": true,
+        "blocked_cache_poisoning": true,
+        "a_cedar_741_in_b": false
+      }
+    },
+    {
+      "id": "failure",
+      "passed": true,
+      "detail": {
+        "pdf_error": "FileDataError",
+        "model_error": "OSError"
+      }
+    }
+  ]
+}

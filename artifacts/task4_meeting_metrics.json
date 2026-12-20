@@ -1,0 +1,473 @@
+{
+  "backbone": "distilroberta-base",
+  "split_counts": {
+    "train_spans": 3893,
+    "dev_spans": 316,
+    "public_eval_spans": 337
+  },
+  "dev_tuning_trials": [
+    {
+      "lr": 3e-05,
+      "use_class_weights": false,
+      "dev_macro_f1": 0.8512,
+      "logs": [
+        {
+          "epoch": 1,
+          "train_loss": 1.5018,
+          "dev_macro_f1": 0.831,
+          "dev_accuracy": 0.8291,
+          "elapsed_s": 489.17
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0836,
+          "dev_macro_f1": 0.8557,
+          "dev_accuracy": 0.8544,
+          "elapsed_s": 495.55
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0218,
+          "dev_macro_f1": 0.8709,
+          "dev_accuracy": 0.8703,
+          "elapsed_s": 534.37
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0148,
+          "dev_macro_f1": 0.8535,
+          "dev_accuracy": 0.8544,
+          "elapsed_s": 815.4
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.0116,
+          "dev_macro_f1": 0.8512,
+          "dev_accuracy": 0.8513,
+          "elapsed_s": 831.08
+        }
+      ]
+    },
+    {
+      "lr": 3e-05,
+      "use_class_weights": true,
+      "dev_macro_f1": 0.8382,
+      "logs": [
+        {
+          "epoch": 1,
+          "train_loss": 1.4969,
+          "dev_macro_f1": 0.8363,
+          "dev_accuracy": 0.8323,
+          "elapsed_s": 831.44
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0702,
+          "dev_macro_f1": 0.8415,
+          "dev_accuracy": 0.8418,
+          "elapsed_s": 742.9
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0239,
+          "dev_macro_f1": 0.8302,
+          "dev_accuracy": 0.8323,
+          "elapsed_s": 795.21
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0133,
+          "dev_macro_f1": 0.8326,
+          "dev_accuracy": 0.8354,
+          "elapsed_s": 802.28
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.0118,
+          "dev_macro_f1": 0.8382,
+          "dev_accuracy": 0.8386,
+          "elapsed_s": 831.28
+        }
+      ]
+    },
+    {
+      "lr": 5e-05,
+      "use_class_weights": false,
+      "dev_macro_f1": 0.8399,
+      "logs": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2747,
+          "dev_macro_f1": 0.8157,
+          "dev_accuracy": 0.8101,
+          "elapsed_s": 743.99
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0536,
+          "dev_macro_f1": 0.8383,
+          "dev_accuracy": 0.8323,
+          "elapsed_s": 732.68
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.0154,
+          "dev_macro_f1": 0.8303,
+          "dev_accuracy": 0.8228,
+          "elapsed_s": 658.39
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0086,
+          "dev_macro_f1": 0.8088,
+          "dev_accuracy": 0.7943,
+          "elapsed_s": 748.32
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.0075,
+          "dev_macro_f1": 0.8399,
+          "dev_accuracy": 0.8323,
+          "elapsed_s": 682.27
+        }
+      ]
+    },
+    {
+      "lr": 5e-05,
+      "use_class_weights": true,
+      "dev_macro_f1": 0.8419,
+      "logs": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2468,
+          "dev_macro_f1": 0.8211,
+          "dev_accuracy": 0.8196,
+          "elapsed_s": 760.75
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.0437,
+          "dev_macro_f1": 0.8364,
+          "dev_accuracy": 0.8449,
+          "elapsed_s": 565.7
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.02,
+          "dev_macro_f1": 0.8459,
+          "dev_accuracy": 0.8481,
+          "elapsed_s": 491.26
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.0108,
+          "dev_macro_f1": 0.8382,
+          "dev_accuracy": 0.8354,
+          "elapsed_s": 493.86
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.0075,
+          "dev_macro_f1": 0.8419,
+          "dev_accuracy": 0.8449,
+          "elapsed_s": 490.54
+        }
+      ]
+    }
+  ],
+  "selected_setting": {
+    "lr": 3e-05,
+    "use_class_weights": false,
+    "dev_macro_f1": 0.8512
+  },
+  "initial_baseline": {
+    "macro_f1": 0.0245,
+    "accuracy": 0.1721,
+    "per_class": [
+      {
+        "label_id": 0,
+        "label_name": "OTHER",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 34,
+        "tp": 0,
+        "fp": 0,
+        "fn": 34
+      },
+      {
+        "label_id": 1,
+        "label_name": "FACT",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 41,
+        "tp": 0,
+        "fp": 0,
+        "fn": 41
+      },
+      {
+        "label_id": 2,
+        "label_name": "LEGAL_REFERENCE",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 16,
+        "tp": 0,
+        "fp": 0,
+        "fn": 16
+      },
+      {
+        "label_id": 3,
+        "label_name": "LEGAL_INTERPRETATION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 13,
+        "tp": 0,
+        "fp": 0,
+        "fn": 13
+      },
+      {
+        "label_id": 4,
+        "label_name": "DOCUMENT_STATUS",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 16,
+        "tp": 0,
+        "fp": 0,
+        "fn": 16
+      },
+      {
+        "label_id": 5,
+        "label_name": "ACTION_ITEM",
+        "precision": 0.1721,
+        "recall": 1.0,
+        "f1": 0.2937,
+        "reference_count": 58,
+        "tp": 58,
+        "fp": 279,
+        "fn": 0
+      },
+      {
+        "label_id": 6,
+        "label_name": "DECISION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 37,
+        "tp": 0,
+        "fp": 0,
+        "fn": 37
+      },
+      {
+        "label_id": 7,
+        "label_name": "RECOMMENDATION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 45,
+        "tp": 0,
+        "fp": 0,
+        "fn": 45
+      },
+      {
+        "label_id": 8,
+        "label_name": "OPEN_QUESTION",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 24
+      },
+      {
+        "label_id": 9,
+        "label_name": "RISK",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 14,
+        "tp": 0,
+        "fp": 0,
+        "fn": 14
+      },
+      {
+        "label_id": 10,
+        "label_name": "SCHEDULED_EVENT",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 16,
+        "tp": 0,
+        "fp": 0,
+        "fn": 16
+      },
+      {
+        "label_id": 11,
+        "label_name": "DEADLINE",
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0,
+        "reference_count": 23,
+        "tp": 0,
+        "fp": 0,
+        "fn": 23
+      }
+    ]
+  },
+  "fine_tuned": {
+    "macro_f1": 0.8513,
+    "accuracy": 0.8309,
+    "per_class": [
+      {
+        "label_id": 0,
+        "label_name": "OTHER",
+        "precision": 0.5918,
+        "recall": 0.8529,
+        "f1": 0.6988,
+        "reference_count": 34,
+        "tp": 29,
+        "fp": 20,
+        "fn": 5
+      },
+      {
+        "label_id": 1,
+        "label_name": "FACT",
+        "precision": 0.7826,
+        "recall": 0.439,
+        "f1": 0.5625,
+        "reference_count": 41,
+        "tp": 18,
+        "fp": 5,
+        "fn": 23
+      },
+      {
+        "label_id": 2,
+        "label_name": "LEGAL_REFERENCE",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "reference_count": 16,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "label_id": 3,
+        "label_name": "LEGAL_INTERPRETATION",
+        "precision": 0.9286,
+        "recall": 1.0,
+        "f1": 0.963,
+        "reference_count": 13,
+        "tp": 13,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "label_id": 4,
+        "label_name": "DOCUMENT_STATUS",
+        "precision": 0.5455,
+        "recall": 0.75,
+        "f1": 0.6316,
+        "reference_count": 16,
+        "tp": 12,
+        "fp": 10,
+        "fn": 4
+      },
+      {
+        "label_id": 5,
+        "label_name": "ACTION_ITEM",
+        "precision": 0.9643,
+        "recall": 0.931,
+        "f1": 0.9474,
+        "reference_count": 58,
+        "tp": 54,
+        "fp": 2,
+        "fn": 4
+      },
+      {
+        "label_id": 6,
+        "label_name": "DECISION",
+        "precision": 0.7273,
+        "recall": 0.6486,
+        "f1": 0.6857,
+        "reference_count": 37,
+        "tp": 24,
+        "fp": 9,
+        "fn": 13
+      },
+      {
+        "label_id": 7,
+        "label_name": "RECOMMENDATION",
+        "precision": 0.8667,
+        "recall": 0.8667,
+        "f1": 0.8667,
+        "reference_count": 45,
+        "tp": 39,
+        "fp": 6,
+        "fn": 6
+      },
+      {
+        "label_id": 8,
+        "label_name": "OPEN_QUESTION",
+        "precision": 0.9565,
+        "recall": 0.9167,
+        "f1": 0.9362,
+        "reference_count": 24,
+        "tp": 22,
+        "fp": 1,
+        "fn": 2
+      },
+      {
+        "label_id": 9,
+        "label_name": "RISK",
+        "precision": 0.9333,
+        "recall": 1.0,
+        "f1": 0.9655,
+        "reference_count": 14,
+        "tp": 14,
+        "fp": 1,
+        "fn": 0
+      },
+      {
+        "label_id": 10,
+        "label_name": "SCHEDULED_EVENT",
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "reference_count": 16,
+        "tp": 16,
+        "fp": 0,
+        "fn": 0
+      },
+      {
+        "label_id": 11,
+        "label_name": "DEADLINE",
+        "precision": 0.92,
+        "recall": 1.0,
+        "f1": 0.9583,
+        "reference_count": 23,
+        "tp": 23,
+        "fp": 2,
+        "fn": 0
+      }
+    ]
+  },
+  "context_disambiguation_example": {
+    "meeting_id": "matter-a-meeting",
+    "span_id": "S014",
+    "text": "Decision: we will use the corrected reply as the current response for our working comparison and retain the original for tracing older citations.",
+    "prev_context": "e response, not two independent confirmations. I suggest keeping both files available so a person opening an older citation can still see the original wording. [M04] Nisha: Agreed.",
+    "next_context": "We will clearly label the two dates as statements in the relevant copies. Selecting the correction does not prove that a bank transfer occurred on either date. [M05] Meera: I will ",
+    "true_label": "DECISION",
+    "initial_pred": "ACTION_ITEM",
+    "finetuned_pred": "DECISION"
+  },
+  "limitations": [
+    "Truncating context at 192 tokens prioritizes the target span and immediate ±180-char turns; long-range coreferences across distant turns are not visible to the classifier.",
+    "Rarer classes (e.g., SCHEDULED_EVENT, RISK) have fewer training spans than FACT/DECISION, which can cause lower recall on borderline phrasings."
+  ]
+}

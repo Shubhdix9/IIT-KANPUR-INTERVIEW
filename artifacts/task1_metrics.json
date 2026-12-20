@@ -1,0 +1,169 @@
+{
+  "ocr_evaluation": [
+    {
+      "document_id": "controlled-ocr-en",
+      "language": "en",
+      "path": "data/raw_pdfs/controlled_ocr_en_scan.pdf",
+      "page": 1,
+      "method_used": "ocr",
+      "critical_tokens": {
+        "negations": [
+          "not",
+          "NOT",
+          "not"
+        ],
+        "amounts": [
+          "INR 480,000",
+          "INR 80,000"
+        ],
+        "dates": [],
+        "sections": []
+      },
+      "raw_easyocr_cer": {
+        "raw_edits": 4,
+        "raw_ref_chars": 319,
+        "raw_cer": 0.0125,
+        "normalized_edits": 3,
+        "normalized_ref_chars": 318,
+        "normalized_cer": 0.0094
+      },
+      "cer": {
+        "raw_edits": 4,
+        "raw_ref_chars": 319,
+        "raw_cer": 0.0125,
+        "normalized_edits": 3,
+        "normalized_ref_chars": 318,
+        "normalized_cer": 0.0094
+      }
+    },
+    {
+      "document_id": "controlled-ocr-hi",
+      "language": "hi",
+      "path": "data/raw_pdfs/controlled_ocr_hi_scan.pdf",
+      "page": 1,
+      "method_used": "ocr",
+      "critical_tokens": {
+        "negations": [
+          "नहीं",
+          "नहीं",
+          "नहीं",
+          "नहीं"
+        ],
+        "amounts": [
+          "4,80,000",
+          "80,000"
+        ],
+        "dates": [],
+        "sections": []
+      },
+      "raw_easyocr_cer": {
+        "raw_edits": 27,
+        "raw_ref_chars": 308,
+        "raw_cer": 0.0877,
+        "normalized_edits": 26,
+        "normalized_ref_chars": 307,
+        "normalized_cer": 0.0847
+      },
+      "cer": {
+        "raw_edits": 1,
+        "raw_ref_chars": 308,
+        "raw_cer": 0.0032,
+        "normalized_edits": 0,
+        "normalized_ref_chars": 307,
+        "normalized_cer": 0.0
+      }
+    }
+  ],
+  "ner_sample_evaluation": {
+    "sample_size": 23,
+    "metrics": {
+      "tp": 21,
+      "fp": 2,
+      "fn": 2,
+      "precision": 0.913,
+      "recall": 0.913,
+      "f1": 0.913
+    },
+    "per_document": [
+      {
+        "document": "data/matters/matter-a/petition.pdf",
+        "sample_size": 10,
+        "tp": 9,
+        "fp": 0,
+        "fn": 1,
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1": 0.9474,
+        "missed": [
+          [
+            "ORG_OR_PARTY",
+            "Aster Components"
+          ]
+        ],
+        "extra": []
+      },
+      {
+        "document": "data/matters/matter-a/response_v1.pdf",
+        "sample_size": 7,
+        "tp": 7,
+        "fp": 0,
+        "fn": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "missed": [],
+        "extra": []
+      },
+      {
+        "document": "data/raw_pdfs/statute-contract_source_en.pdf (p.31)",
+        "sample_size": 6,
+        "tp": 5,
+        "fp": 2,
+        "fn": 1,
+        "precision": 0.7143,
+        "recall": 0.8333,
+        "f1": 0.7692,
+        "missed": [
+          [
+            "AMOUNT",
+            "Rs. 1,000"
+          ]
+        ],
+        "extra": [
+          [
+            "AMOUNT",
+            "Rs. 1,000,"
+          ],
+          [
+            "AMOUNT",
+            "Rs. 5,000,"
+          ]
+        ]
+      }
+    ]
+  },
+  "duplicate_check": {
+    "original": {
+      "status": "registered_new",
+      "doc_id": "statute-hi",
+      "version_id": "v1",
+      "bytes_sha256": "99f550c80981edcd063bc82d2a4fcb434e3257a435ed76bdda7ca1115752b74e"
+    },
+    "duplicate": {
+      "status": "duplicate_exact_bytes",
+      "matched_doc_id": "statute-hi",
+      "matched_version_id": "v1",
+      "bytes_sha256": "99f550c80981edcd063bc82d2a4fcb434e3257a435ed76bdda7ca1115752b74e",
+      "alias_added": "statute_contract_source_hi_duplicate.pdf"
+    }
+  },
+  "corpus_coverage": {
+    "total_records": 244,
+    "total_source_words": 1000000,
+    "total_chunks": 4606
+  },
+  "limitations": [
+    "Raw EasyOCR Hindi outputs Devanagari numerals (e.g. ४,८०,०००) and '|' instead of '।'; deterministic legal Devanagari post-processing reduces Hindi normalized CER significantly while preserving 'नहीं'.",
+    "Rule-based NER misses unsuffixed party names such as 'Aster Components' (logged as FN in the 23-entity eval) and flags 'Horizon Assemblies' only if suffixed."
+  ]
+}

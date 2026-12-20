@@ -1,0 +1,9 @@
+# Virtual environments & caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Large model checkpoints (exceed GitHub 100MB file limit; reproducible via scripts/)
+artifacts/models/
