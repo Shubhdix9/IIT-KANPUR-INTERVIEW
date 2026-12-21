@@ -7,7 +7,7 @@ from datetime import datetime
 from typing import Any
 
 
-AMOUNT_RE = re.compile(r"(?:INR|Rs\.?|₹)\s*[\d,]+(?:\.\d+)?", re.IGNORECASE)
+AMOUNT_RE = re.compile(r"(?:INR|Rs\.?|₹)\s*\d+(?:,\d+)*(?:\.\d+)?", re.IGNORECASE)
 DATE_RE = re.compile(
     r"\b(?:\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}"
     r"|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4}"
@@ -78,6 +78,13 @@ def extract_payment_account(
             for k in (
                 "received",
                 "paid",
+                "remitted",
+                "agreed to pay",
+                "remains due",
+                "unpaid principal balance",
+                "deducted",
+                "forfeited",
+                "disputed",
                 "no payment was made",
                 "denies receiving",
                 "completed in full",
@@ -92,13 +99,24 @@ def extract_payment_account(
             elif any(k in low for k in ("completed in full", "fully paid", "settled in full", "paid in full")):
                 status_val = "fully_paid"
                 status_src = {"offset_start": s_start, "offset_end": s_end, "sentence": sent}
-            elif any(k in low for k in ("received only", "remains unpaid", "partially")):
+            elif any(k in low for k in ("received only", "remains unpaid", "partially", "remains due", "unpaid principal", "partial")):
                 status_val = "partially_paid"
+                status_src = {"offset_start": s_start, "offset_end": s_end, "sentence": sent}
+            elif any(k in low for k in ("deducted", "forfeited", "disputed")) and status_val == "unknown":
+                status_val = "disputed"
                 status_src = {"offset_start": s_start, "offset_end": s_end, "sentence": sent}
 
             amt_m = AMOUNT_RE.search(sent)
-            if amt_m and amount_val == "missing" and any(k in low for k in ("received", "paid on", "was paid", "paid rs", "paid ₹", "paid inr")):
-                amount_val = amt_m.group(0)
+            is_actual_payment = any(
+                k in low for k in ("received", "paid on", "was paid", "paid rs", "paid ₹", "paid inr", "remitted", "milestone sum", "advance", "disbursed")
+            )
+            is_contract_val = any(k in low for k in ("contract price", "contract value", "agreed to pay", "invoice is for"))
+            if amt_m and is_actual_payment and not is_contract_val:
+                if amount_val == "missing":
+                    amount_val = amt_m.group(0).rstrip(",/- ")
+                    amount_src = {"offset_start": s_start, "offset_end": s_end, "sentence": sent}
+            elif amt_m and amount_val == "missing" and is_actual_payment:
+                amount_val = amt_m.group(0).rstrip(",/- ")
                 amount_src = {"offset_start": s_start, "offset_end": s_end, "sentence": sent}
 
     date_val = "missing"
@@ -109,7 +127,8 @@ def extract_payment_account(
             date_val = "missing"
             date_src = {"offset_start": s_start, "offset_end": s_end, "sentence": sent}
             break
-        if re.search(r"\b(?:paid|received|transferred|settled)\b.*\bon\b", low) and "due on" not in low and "issued on" not in low:
+        has_pay_verb = any(k in low for k in ("paid", "received", "remitted", "transferred", "settled", "disbursed"))
+        if has_pay_verb and "due on" not in low and "issued on" not in low and "dated" not in low:
             dm = DATE_RE.search(sent)
             if dm:
                 date_val = re.sub(r"\s+", " ", dm.group(0)).strip()

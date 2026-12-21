@@ -21,24 +21,25 @@ class EntitySpan:
 ENTITY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "AMOUNT",
-        re.compile(r"(?:INR|Rs\.?|₹)\s*\d[\d,]*(?:\.\d+)?", re.IGNORECASE),
+        re.compile(r"(?:INR|Rs[.:]?|₹)\s*\d+(?:,\d+)*(?:\.\d+)?", re.IGNORECASE),
     ),
     (
         "DATE",
         re.compile(
-            r"\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b",
+            r"\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{4}-\d{2}-\d{2}\b",
             re.IGNORECASE,
         ),
     ),
     (
         "LAW_REF",
         re.compile(
-            r"\b(?:Section|Sec\.?)\s+\d+[A-Za-z]?(?:\(\d+\))?(?:\s+of\s+the\s+[A-Z][A-Za-z\s,]+?Act(?:,\s*\d{4})?)?|\bAct\s+\d+\s+of\s+\d{4}\b|\bIndian\s+Contract\s+Act(?:,\s*1872)?\b|\bArbitration\s+and\s+Conciliation\s+Act(?:,\s*1996)?\b|\bLimitation\s+Act(?:,\s*1963)?\b",
+            r"\b(?:Section|Sec\.?)\s+\d+[A-Za-z]?(?:\(\d+\))?(?:\s+of\s+the\s+[A-Za-z\s,]+?Act(?:,\s*\d{4})?)?|\bAct\s+\d+\s+of\s+\d{4}\b|\bIndian\s+Contract\s+Act(?:,\s*\d{4})?\b|\bArbitration\s+and\s+Conciliation\s+Act(?:,\s*\d{4})?\b|\bLimitation\s+Act(?:,\s*\d{4})?\b",
+            re.IGNORECASE,
         ),
     ),
     (
         "INVOICE_OR_REF",
-        re.compile(r"\b(?:INV-\d{4}-\d+|PO-\d{4}-\d+|TXN-[A-Z]+-\d+|A-CEDAR-\d+|NDC-\d{4}-\d+)\b"),
+        re.compile(r"\b(?:INV-\d{4}-\d+|PO-\d{4}-\d+|TXN-[A-Z]+-\d+|A-CEDAR-\d+|NDC-\d{4}-\d+|[A-Z]{2,5}-[A-Z]{2,6}-\d{4}-\d+)\b"),
     ),
     (
         "ORG_OR_PARTY",

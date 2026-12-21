@@ -93,11 +93,11 @@ CRITICAL_NEGATION_RE = re.compile(
     re.IGNORECASE,
 )
 CRITICAL_AMOUNT_RE = re.compile(
-    r"(?:INR|Rs\.?|₹)\s*[\d,]+(?:\.\d+)?|\b\d{1,3}(?:,\d{2,3})+(?:\.\d+)?\b",
+    r"(?:INR|Rs[.:]?|₹)\s*\d+(?:,\d+)*(?:\.\d+)?|\b\d{1,3}(?:,\d{2,3})+(?:\.\d+)?\b",
     re.IGNORECASE,
 )
 CRITICAL_DATE_RE = re.compile(
-    r"\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b|\b\d{4}-\d{2}-\d{2}\b",
+    r"\b\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}\b|\b\d{1,2}/\d{1,2}/\d{4}\b|\b\d{4}-\d{2}-\d{2}\b",
     re.IGNORECASE,
 )
 CRITICAL_SECTION_RE = re.compile(r"\b(?:Section|Sec\.?|धारा)\s*\d+[A-Za-z]?\b", re.IGNORECASE)

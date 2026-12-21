@@ -21,9 +21,9 @@
         },
         "reply_value": "fully_paid",
         "reply_source": {
-          "offset_start": 256,
+          "offset_start": 252,
           "offset_end": 306,
-          "sentence": "The respondent says payment was completed in full."
+          "sentence": "R2. The respondent says payment was completed in full."
         },
         "status": "conflict"
       },
@@ -31,9 +31,9 @@
         "field": "amount",
         "petition_value": "INR 80,000",
         "petition_source": {
-          "offset_start": 335,
+          "offset_start": 331,
           "offset_end": 387,
-          "sentence": "The petitioner says it has received only INR 80,000."
+          "sentence": "P2. The petitioner says it has received only INR 80,000."
         },
         "reply_value": "INR 480,000",
         "reply_source": {
@@ -89,9 +89,9 @@
         },
         "reply_value": "fully_paid",
         "reply_source": {
-          "offset_start": 256,
+          "offset_start": 252,
           "offset_end": 306,
-          "sentence": "The respondent says payment was completed in full."
+          "sentence": "R2. The respondent says payment was completed in full."
         },
         "status": "conflict"
       },
@@ -99,9 +99,9 @@
         "field": "amount",
         "petition_value": "INR 80,000",
         "petition_source": {
-          "offset_start": 335,
+          "offset_start": 331,
           "offset_end": 387,
-          "sentence": "The petitioner says it has received only INR 80,000."
+          "sentence": "P2. The petitioner says it has received only INR 80,000."
         },
         "reply_value": "INR 480,000",
         "reply_source": {
@@ -155,7 +155,7 @@
         "reference_status": "supported_as_party_assertion",
         "predicted": "supported",
         "correct": true,
-        "reason": "Claim accurately attributes the stated amount/date as a party assertion matching the cited passage.",
+        "reason": "All extracted slots (amount/date) match the cited passage with consistent polarity and actor.",
         "slot_diffs": [
           {
             "slot": "amount",
@@ -193,7 +193,7 @@
         "reference_status": "supported_as_party_assertion",
         "predicted": "supported",
         "correct": true,
-        "reason": "Claim accurately attributes the stated amount/date as a party assertion matching the cited passage.",
+        "reason": "All extracted slots (amount/date) match the cited passage with consistent polarity and actor.",
         "slot_diffs": [
           {
             "slot": "date",
@@ -256,7 +256,7 @@
         "reference_status": "supported_as_party_assertion",
         "predicted": "supported",
         "correct": true,
-        "reason": "Claim accurately attributes the stated amount/date as a party assertion matching the cited passage.",
+        "reason": "All extracted slots (amount/date) match the cited passage with consistent polarity and actor.",
         "slot_diffs": [
           {
             "slot": "date",

@@ -129,7 +129,6 @@ def _sync_reply_version(selected_ver: str) -> None:
 # --- SIDEBAR ---
 with st.sidebar:
     st.title("⚖️ Vaidh")
-    st.caption("Forensic Legal AI — Local CPU")
 
     matter_choice = st.radio(
         "Active Client Matter",
@@ -147,7 +146,7 @@ with st.sidebar:
         )
         _sync_reply_version(ver_choice)
 
-    if st.button("Reset Demo State", use_container_width=True):
+    if st.button("Reset Demo State", width="stretch"):
         for k in ("guard", "cache", "version_store", "reply_version", "research_query"):
             if k in st.session_state:
                 del st.session_state[k]
@@ -170,13 +169,14 @@ with st.sidebar:
 
 
 # --- MAIN TABS ---
-tab1, tab2, tab3, tab4, tab5 = st.tabs(
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs(
     [
         "1. Document Lab",
-        "2. Legal Research & GraphRAG",
-        "3. Evidence Review & Claims",
-        "4. Meeting Intelligence",
-        "5. Dependability & Speed",
+        "2. Legal Research",
+        "3. Evidence & Claims",
+        "4. Meeting AI",
+        "5. Dependability",
+        "6. Unseen Evaluator",
     ]
 )
 
@@ -221,7 +221,7 @@ with tab1:
     with col_r:
         st.subheader(f"Visual PDF Proof (Page {sel_doc[2]})")
         img = render_highlighted_page(sel_doc[1], sel_doc[2], st.session_state.active_highlight_phrases)
-        st.image(img, caption=f"Highlighted: {st.session_state.active_highlight_phrases}", use_container_width=True)
+        st.image(img, caption=f"Highlighted: {st.session_state.active_highlight_phrases}", width="stretch")
 
     st.divider()
     c_dup, c_eval = st.columns(2)
@@ -244,7 +244,7 @@ with tab1:
             st.text_area("Uploaded PDF Page 1 Text", up_ext.text, height=160)
 
     with c_eval:
-        st.subheader("Task 1 OCR CER & NER Metrics")
+        st.subheader("OCR & NER Metrics")
         t1_m = _load_json(ARTIFACTS_DIR / "task1_metrics.json")
         if t1_m:
             st.dataframe(
@@ -257,7 +257,7 @@ with tab1:
                     }
                     for r in t1_m.get("ocr_evaluation", [])
                 ],
-                use_container_width=True,
+                width="stretch",
             )
             ner_m = t1_m.get("ner_sample_evaluation", {}).get("metrics", {})
             st.caption(f"Sample NER (Client A petition, n={t1_m.get('ner_sample_evaluation', {}).get('sample_size')}): P={ner_m.get('precision')} R={ner_m.get('recall')} F1={ner_m.get('f1')}")
@@ -265,7 +265,7 @@ with tab1:
 
 # ==================== TAB 2: LEGAL RESEARCH & GRAPHRAG ====================
 with tab2:
-    st.header("Legal Research & GraphRAG (Tasks 2 & 3)")
+    st.header("Legal Research & GraphRAG")
     engine = get_search_engine()
     st.caption(
         f"Full Corpus Indexed: **{engine.meta['record_count']} records** / "
@@ -276,7 +276,7 @@ with tab2:
     with btn_col:
         st.write("")
         st.write("")
-        if st.button("Research Client A Petition (Q10)", use_container_width=True, disabled=(guard.active_matter != "matter-a")):
+        if st.button("Research Client A Petition (Q10)", width="stretch", disabled=(guard.active_matter != "matter-a")):
             pet_txt = process_pdf_page(MATTER_A_DIR / "petition.pdf", 1, language="en").text
             st.session_state.research_query = derive_petition_question(pet_txt)
 
@@ -371,7 +371,7 @@ with tab2:
                 st.write(h.text)
                 st.caption(f"Chunk: `{h.chunk_id}` | Offsets: `{h.offset_start}–{h.offset_end}` | Score: `{h.score:.4f}`")
 
-    with st.expander("Task 2 & Task 3 Evaluation & Ablation Scorecard", expanded=False):
+    with st.expander("Retrieval & Reranker Evaluation Scorecard", expanded=False):
         t2_m = _load_json(ARTIFACTS_DIR / "task2_metrics.json")
         t2_g = _load_json(ARTIFACTS_DIR / "task2_graph_metrics.json")
         t3_m = _load_json(ARTIFACTS_DIR / "task3_metrics.json")
@@ -388,7 +388,7 @@ with tab2:
 
 # ==================== TAB 3: EVIDENCE REVIEW & CLAIMS ====================
 with tab3:
-    st.header("Evidence Review & Slot-Level Claim Checker (Task 4 Part 1)")
+    st.header("Evidence Review & Slot-Level Claim Checker")
     if guard.active_matter != "matter-a":
         st.warning("Client A payment comparison is restricted to `matter-a`. Switch Active Client to Client A in the sidebar to inspect Client A's petition and replies.")
     else:
@@ -437,13 +437,13 @@ with tab3:
         st.caption(f"C01–C09 Scoreboard: **Accuracy={ce['accuracy']}** | **False Acceptance Rate={ce['false_acceptance_rate']}** | **Supported Accepted={ce['supported_accepted']}**")
         st.dataframe(
             [{"ID": r["claim_id"], "Expected": r["expected"], "Predicted": r["predicted"], "Reason": r["reason"]} for r in ce["per_claim"]],
-            use_container_width=True,
+            width="stretch",
         )
 
 
 # ==================== TAB 4: MEETING INTELLIGENCE ====================
 with tab4:
-    st.header("Meeting Intelligence & Chronological Minutes (Task 4 Part 2)")
+    st.header("Meeting Intelligence & Chronological Minutes")
     if guard.active_matter != "matter-a":
         st.error("⛔ Client Isolation Active: `client_a_meeting.txt` and Client A's generated minutes are strictly inaccessible from `matter-b`.")
     else:
@@ -478,12 +478,12 @@ with tab4:
         if t4_m:
             with st.expander("Initial vs. Fine-Tuned 12-Role Classifier (Macro-F1 & Per-Class)", expanded=False):
                 st.write(f"Initial Macro-F1: `{t4_m['initial_baseline']['macro_f1']}` → Fine-Tuned Macro-F1: **`{t4_m['fine_tuned']['macro_f1']}`**")
-                st.dataframe(t4_m["fine_tuned"]["per_class"], use_container_width=True)
+                st.dataframe(t4_m["fine_tuned"]["per_class"], width="stretch")
 
 
 # ==================== TAB 5: DEPENDABILITY & SPEED ====================
 with tab5:
-    st.header("Dependability, Profiling & Failure Diagnostics (Task 5)")
+    st.header("Dependability, Profiling & Failure Diagnostics")
     t5_b = _load_json(ARTIFACTS_DIR / "task5_benchmark.json")
     if t5_b:
         st.subheader("Before / After Performance Benchmark (Q01–Q10 on Full 1M-Word Corpus)")
@@ -514,7 +514,7 @@ with tab5:
                     "Passage MRR@5": c_data["quality"]["avg_passage_mrr_at_5"],
                 },
             ],
-            use_container_width=True,
+            width="stretch",
         )
         st.caption(f"Decision: **{t5_b['decision']}** | Hardware: `{t5_b['hardware']}` | Scaling: {t5_b['scaling_analysis']}")
 
@@ -560,3 +560,344 @@ with tab5:
             st.error("User-Safe Message: Preferred reranker checkpoint unavailable; falling back to Hybrid.")
             with st.expander("Structured Diagnostic Trace"):
                 st.json(diag["diagnostic"])
+
+
+# ==================== TAB 6: LIVE UNSEEN DATA EVALUATOR ====================
+with tab6:
+    import csv
+    import io
+    from scripts.predict_unseen import (
+        evaluate_unseen_claims,
+        evaluate_unseen_meeting,
+        evaluate_unseen_pdf,
+        evaluate_unseen_pdf_pair,
+        evaluate_unseen_queries,
+    )
+    from src.review.meeting_model import ContextualMeetingClassifier
+
+    @st.cache_resource
+    def _get_cached_meeting_clf() -> ContextualMeetingClassifier:
+        return ContextualMeetingClassifier(ARTIFACTS_DIR / "models" / "meeting_classifier")
+
+    @st.cache_resource
+    def _get_cached_int8_reranker() -> CrossEncoderReranker:
+        rr = CrossEncoderReranker(ARTIFACTS_DIR / "models" / "reranker_pairwise_margin", max_length=320)
+        import torch
+        rr.model = torch.ao.quantization.quantize_dynamic(rr.model, {torch.nn.Linear}, dtype=torch.qint8)
+        return rr
+
+    if "unseen_session_store" not in st.session_state:
+        st.session_state.unseen_session_store = VersionStore()
+
+    st.header("Live Unseen Data Evaluator")
+
+    unseen_mode = st.radio(
+        "Evaluator Mode",
+        [
+            "Upload Any PDF (OCR & NER)",
+            "Unseen Legal Search & Batch Eval",
+            "Compare Any 2 PDFs & Verify Claims",
+            "Unseen Meeting Transcript AI",
+        ],
+        horizontal=True,
+        key="unseen_mode_radio",
+    )
+
+    # --- SUB-TAB 6.1: UPLOAD ANY PDF(s) ---
+    if unseen_mode == "Upload Any PDF (OCR & NER)":
+        with st.expander("Sample / Expected Input", expanded=False):
+            st.markdown("Upload one or more `.pdf` files (native or scanned, EN/HI). Choose a specific page or all pages.")
+        up_pdfs = st.file_uploader("Upload Unseen PDF(s)", type=["pdf"], accept_multiple_files=True, key="u_pdf")
+        c_p1, c_p2, c_p3, c_p4 = st.columns([1, 1, 1, 1])
+        u_all_pages = c_p1.checkbox("All pages", value=False, key="u_pdf_all_pages")
+        u_page = c_p2.number_input("Page (1-indexed)", min_value=1, value=1, step=1, disabled=u_all_pages, key="u_pdf_page")
+        u_lang = c_p3.selectbox("Language", ["en", "hi"], key="u_pdf_lang")
+        u_force_ocr = c_p4.checkbox("Force OCR", value=False, key="u_pdf_ocr")
+
+        if up_pdfs and st.button(f"Run PDF Extraction & NER ({len(up_pdfs)} file(s))", type="primary", key="u_pdf_run"):
+            import fitz
+            all_results = []
+            summary_rows = []
+            with st.spinner(f"Extracting text & NER for {len(up_pdfs)} PDF(s)..."):
+                prog = st.progress(0, text="Starting PDF pipeline...")
+                with tempfile.TemporaryDirectory() as tmpdir:
+                    for idx_f, up_pdf in enumerate(up_pdfs):
+                        prog.progress(int(((idx_f) / max(len(up_pdfs), 1)) * 100), text=f"Processing {up_pdf.name}...")
+                        tmp_pdf = Path(tmpdir) / up_pdf.name
+                        tmp_pdf.write_bytes(up_pdf.getvalue())
+                        try:
+                            with fitz.open(tmp_pdf) as d_check:
+                                n_pages = len(d_check)
+                            pages_to_run = list(range(1, n_pages + 1)) if u_all_pages else [int(u_page)]
+                        except Exception:
+                            pages_to_run = [int(u_page)]
+
+                        for pg in pages_to_run:
+                            res = evaluate_unseen_pdf(
+                                tmp_pdf,
+                                page=pg,
+                                language=u_lang,
+                                force_ocr=u_force_ocr,
+                                session_store=st.session_state.unseen_session_store,
+                                scope=guard.active_matter,
+                            )
+                            res["filename"] = up_pdf.name
+                            all_results.append(res)
+                            if res["ok"]:
+                                summary_rows.append(
+                                    {
+                                        "File": up_pdf.name,
+                                        "Page": pg,
+                                        "Method": res["method_used"],
+                                        "Duplicate": res["duplicate_check"].get("status"),
+                                        "Entities": len(res["entities"]),
+                                        "Negations": len(res["critical_tokens"].get("negations", [])),
+                                        "Latency (ms)": res["diagnostic"]["elapsed_ms"],
+                                    }
+                                )
+                            else:
+                                summary_rows.append(
+                                    {
+                                        "File": up_pdf.name,
+                                        "Page": pg,
+                                        "Method": "ERROR",
+                                        "Duplicate": res["error"]["error_type"],
+                                        "Entities": 0,
+                                        "Negations": 0,
+                                        "Latency (ms)": res["error"].get("elapsed_ms", 0),
+                                    }
+                                )
+
+                    if summary_rows:
+                        st.subheader("Batch Summary")
+                        st.dataframe(summary_rows, width="stretch")
+
+                    for idx_r, res in enumerate(all_results):
+                        fname = res["filename"]
+                        pg = res.get("page", int(u_page))
+                        if not res["ok"]:
+                            st.error(f"**{fname} (p.{pg})** — `{res['error']['error_type']}`: {res['error']['message']}")
+                            with st.expander(f"Diagnostic Trace — {fname}"):
+                                st.json(res["error"])
+                        else:
+                            with st.expander(f"{fname} — Page {pg} (`{res['method_used']}`, {len(res['entities'])} entities)", expanded=(len(all_results) == 1)):
+                                if res["duplicate_check"].get("status") == "duplicate_exact_bytes":
+                                    st.warning(f"⚠️ Duplicate Detected! Matches `{res['duplicate_check']['matched_doc_id']}` (SHA-256 `{res['sha256'][:16]}...`).")
+                                else:
+                                    st.success(f"Method: `{res['method_used']}` | SHA-256: `{res['sha256'][:16]}...` | Latency: `{res['diagnostic']['elapsed_ms']} ms`")
+                                cl, cr = st.columns([1.1, 1.0])
+                                with cl:
+                                    st.text_area("Extracted Text", res["text"], height=220, key=f"u_pdf_txt_{idx_r}")
+                                    st.markdown("**Negation & Number Shield**")
+                                    st.json(res["critical_tokens"])
+                                    if res["entities"]:
+                                        st.dataframe(res["entities"], width="stretch")
+                                with cr:
+                                    tmp_pdf = Path(tmpdir) / fname
+                                    phrases = [e["text"] for e in res["entities"][:8]] or ["INR"]
+                                    img = render_highlighted_page(tmp_pdf, pg, phrases)
+                                    st.image(img, caption=f"Visual Proof ({fname}, Page {pg})", width="stretch")
+                    prog.progress(100, text=f"Completed {len(all_results)} page(s).")
+
+            st.download_button(
+                "Download All PDF Predictions (JSON)",
+                data=json.dumps(all_results, indent=2, ensure_ascii=False),
+                file_name="unseen_pdf_predictions.json",
+                mime="application/json",
+            )
+
+    # --- SUB-TAB 6.2: UNSEEN SEARCH & BATCH EVAL ---
+    elif unseen_mode == "Unseen Legal Search & Batch Eval":
+        with st.expander("Expected Batch Format (.jsonl or .csv)", expanded=False):
+            st.code('{"query_id": "UQ1", "question": "Can penalty be recovered without actual loss?", "gold_doc_ids": ["sc-796c056cd27c4167"]}', language="json")
+        u_q_single = st.text_input("Single Unseen Legal Question", value="", placeholder="Enter any unseen legal question...", key="u_q_single")
+        u_q_file = st.file_uploader("Or Upload Batch Queries (.jsonl / .csv)", type=["jsonl", "csv"], key="u_q_file")
+        qc1, qc2, qc3, qc4 = st.columns(4)
+        uq_court = qc1.selectbox("Court Filter", ["None (null)", "Supreme Court of India"], key="uq_court")
+        uq_date = qc2.text_input("Decision Date To (YYYY-MM-DD)", value="", key="uq_date")
+        uq_int8 = qc3.toggle("Use INT8 Reranker", value=False, key="uq_int8")
+        uq_graph = qc4.toggle("GraphRAG ON", value=True, key="uq_graph")
+
+        if st.button("Run Unseen Legal Search", type="primary", key="u_q_run"):
+            try:
+                q_rows: list[dict[str, Any]] = []
+                if u_q_file is not None:
+                    raw_s = u_q_file.getvalue().decode("utf-8")
+                    if u_q_file.name.lower().endswith(".csv"):
+                        q_rows = [dict(r) for r in csv.DictReader(io.StringIO(raw_s))]
+                    else:
+                        q_rows = [json.loads(ln) for ln in raw_s.splitlines() if ln.strip()]
+                elif u_q_single.strip():
+                    q_rows = [{"query_id": "UQ01", "question": u_q_single.strip()}]
+                else:
+                    st.warning("Enter a question or upload a `.jsonl`/`.csv` file.")
+                    q_rows = []
+
+                if q_rows:
+                    with st.spinner(f"Searching corpus & reranking {len(q_rows)} query(s)..."):
+                        rr_model = _get_cached_int8_reranker() if uq_int8 else get_reranker("pairwise_margin")
+                        kg_model = get_knowledge_graph() if uq_graph else None
+                        res = evaluate_unseen_queries(
+                            q_rows,
+                            engine=get_search_engine(),
+                            reranker=rr_model,
+                            kg=kg_model,
+                            use_int8=uq_int8,
+                            use_graph=uq_graph,
+                            default_court=None if uq_court.startswith("None") else uq_court,
+                            default_date_to=uq_date.strip() or None,
+                        )
+                    st.progress(100, text=f"Processed {len(q_rows)} query(s).")
+                    if not res["ok"]:
+                        st.error(f"Query Eval Error: {res['error']['message']}")
+                    else:
+                        if res["auto_metrics"]:
+                            m = res["auto_metrics"]
+                            st.success(f"Auto-Metrics (n={m['labeled_queries']}): **Doc Recall@5 = {m['avg_doc_recall_at_5']}** | **Doc MRR@5 = {m['avg_doc_mrr_at_5']}**")
+                        for pred in res["predictions"]:
+                            with st.expander(f"{pred['query_id']} — {pred['question'][:80]} (`{pred['answer_status']}`, {pred['latency_ms']} ms)", expanded=(len(res["predictions"]) == 1)):
+                                if pred["answer_status"] == "insufficient_evidence":
+                                    st.warning(pred["answer_text"])
+                                else:
+                                    st.write(pred["answer_text"])
+                                st.caption(f"Top-5 Docs: `{pred['top5_doc_ids']}`")
+                        st.download_button(
+                            "Download Search Predictions (JSON)",
+                            data=json.dumps(res, indent=2, ensure_ascii=False),
+                            file_name="unseen_search_predictions.json",
+                            mime="application/json",
+                        )
+            except Exception as exc:
+                st.error(f"Malformed query input: {exc}")
+
+    # --- SUB-TAB 6.3: COMPARE ANY 2 PDFS & VERIFY CLAIMS ---
+    elif unseen_mode == "Compare Any 2 PDFs & Verify Claims":
+        st.subheader("A. Compare Any 2 Conflicting PDFs")
+        cp1, cp2 = st.columns(2)
+        up_a = cp1.file_uploader("Upload PDF A (Petition / Claim)", type=["pdf"], key="u_cmp_a")
+        up_b = cp2.file_uploader("Upload PDF B (Reply / Counter)", type=["pdf"], key="u_cmp_b")
+        if up_a is not None and up_b is not None and st.button("Compare Uploaded PDFs", key="u_cmp_run"):
+            with tempfile.TemporaryDirectory() as tmpdir:
+                pa, pb = Path(tmpdir) / up_a.name, Path(tmpdir) / up_b.name
+                pa.write_bytes(up_a.getvalue())
+                pb.write_bytes(up_b.getvalue())
+                cmp_out = evaluate_unseen_pdf_pair(pa, pb)
+                if not cmp_out["ok"]:
+                    st.error(f"Comparison Error: {cmp_out['error']['message']}")
+                else:
+                    st.dataframe(cmp_out["comparison"]["rows"], width="stretch")
+
+        st.divider()
+        st.subheader("B. Verify Single or Batch Claims (.jsonl / .csv)")
+        with st.expander("Expected Batch Format (.jsonl or .csv)", expanded=False):
+            st.code('{"claim_id": "C1", "claim": "Kaveri paid Rs. 4,00,000 on 5 March 2026.", "exact_text": "Respondent remitted INR 400,000 on 05/03/2026.", "expected_verdict": "supported"}', language="json")
+        uc_claim = st.text_input("Single Claim", value="", placeholder="e.g. Kaveri paid Rs. 4,00,000 on 5 March 2026.", key="u_clm_txt")
+        uc_ev = st.text_area("Cited Passage", value="", height=90, placeholder="Paste cited passage...", key="u_clm_ev")
+        uc_file = st.file_uploader("Or Upload Batch Claims (.jsonl / .csv)", type=["jsonl", "csv"], key="u_clm_file")
+
+        if st.button("Run Claim Verification", type="primary", key="u_clm_run"):
+            try:
+                c_rows: list[dict[str, Any]] = []
+                if uc_file is not None:
+                    raw_c = uc_file.getvalue().decode("utf-8")
+                    if uc_file.name.lower().endswith(".csv"):
+                        c_rows = [dict(r) for r in csv.DictReader(io.StringIO(raw_c))]
+                    else:
+                        c_rows = [json.loads(ln) for ln in raw_c.splitlines() if ln.strip()]
+                elif uc_claim.strip() and uc_ev.strip():
+                    c_rows = [{"claim_id": "UC01", "claim": uc_claim.strip(), "exact_text": uc_ev.strip()}]
+                else:
+                    st.warning("Provide a claim + cited passage, or upload a batch file.")
+
+                if c_rows:
+                    with st.spinner(f"Running slot-level claim verification on {len(c_rows)} claim(s)..."):
+                        prog_c = st.progress(25, text="Checking permissions & extracting atomic slots...")
+                        res = evaluate_unseen_claims(c_rows, active_matter_id=guard.active_matter)
+                        prog_c.progress(100, text=f"Verified {res.get('count', len(c_rows))} claim(s) in {res.get('diagnostic', {}).get('elapsed_ms', 0)} ms.")
+                    if not res["ok"]:
+                        st.error(f"Claim Error: {res['error']['message']}")
+                    else:
+                        if res["auto_metrics"]:
+                            am = res["auto_metrics"]
+                            st.success(f"Auto-Metrics (n={am['labeled_claims']}): **Accuracy = {am['accuracy']}** | **FAR = {am['false_acceptance_rate']}**")
+                        st.dataframe(res["predictions"], width="stretch")
+                        st.download_button(
+                            "Download Claim Verdicts (JSON)",
+                            data=json.dumps(res, indent=2, ensure_ascii=False),
+                            file_name="unseen_claim_verdicts.json",
+                            mime="application/json",
+                        )
+            except Exception as exc:
+                st.error(f"Malformed claims input: {exc}")
+
+    # --- SUB-TAB 6.4: UNSEEN MEETING TRANSCRIPT AI ---
+    elif unseen_mode == "Unseen Meeting Transcript AI":
+        with st.expander("Supported Formats (.txt or .jsonl)", expanded=False):
+            st.code("[00:01:10] Partner_Mehta: Cancel Section 9 — defer until HDFC certificate arrives.\n[00:01:25] Associate_Rao: I will draft the Section 11 notice by Thursday 6 PM.", language="text")
+        um_file = st.file_uploader("Upload Meeting Transcript (.txt / .jsonl)", type=["txt", "jsonl"], key="u_mtg_file")
+        um_paste = st.text_area("Or Paste Raw Meeting Transcript", height=160, placeholder="[00:00:10] Speaker: Utterance...", key="u_mtg_paste")
+
+        if st.button("Run Meeting Classifier & Minutes Engine", type="primary", key="u_mtg_run"):
+            try:
+                if um_file is not None:
+                    raw_m = um_file.getvalue().decode("utf-8")
+                    is_jl = um_file.name.lower().endswith(".jsonl")
+                elif um_paste.strip():
+                    raw_m = um_paste
+                    is_jl = raw_m.lstrip().startswith("{")
+                else:
+                    st.warning("Upload a `.txt`/`.jsonl` file or paste a transcript.")
+                    raw_m = ""
+                    is_jl = False
+
+                if raw_m.strip():
+                    with st.spinner("Running fine-tuned distilroberta-base 12-role classifier & minutes engine..."):
+                        prog_m = st.progress(30, text="Classifying meeting spans...")
+                        res = evaluate_unseen_meeting(raw_m, is_jsonl=is_jl, clf=_get_cached_meeting_clf())
+                        prog_m.progress(100, text=f"Classified {res.get('total_spans', 0)} span(s) in {res.get('diagnostic', {}).get('elapsed_ms', 0)} ms.")
+                    if not res["ok"]:
+                        st.error(f"Meeting Error: {res['error']['message']}")
+                    else:
+                        if res["auto_metrics"]:
+                            am = res["auto_metrics"]
+                            st.success(f"Auto-Metrics (n={am['labeled_spans']}): **Macro-F1 = {am['macro_f1_present_classes']}** | **Accuracy = {am['accuracy']}**")
+                        m_col1, m_col2 = st.columns([1.1, 1.0])
+                        with m_col1:
+                            st.subheader("Span Role Predictions")
+                            st.dataframe(
+                                [
+                                    {
+                                        "ID": p["span_id"],
+                                        "Speaker": p["speaker"],
+                                        "Role": p["predicted_role"],
+                                        "Conf": p["confidence"],
+                                        "Status": p["status"],
+                                        "Text": p["text"],
+                                    }
+                                    for p in res["predictions"]
+                                ],
+                                width="stretch",
+                            )
+                        with m_col2:
+                            st.subheader("Structured Minutes")
+                            bk = res["minutes"]
+                            st.markdown("**Final Decisions**")
+                            for d in bk["decisions"]:
+                                st.markdown(f"- `{d['span_id']}` [{d['speaker']}]: {d['text']}")
+                            st.markdown("**Revised / Cancelled / Deferred**")
+                            for rv in bk["revised_or_cancelled"]:
+                                st.markdown(f"- ~~`{rv['span_id']}` [{rv['speaker']}]: {rv['text']}~~ → `{rv['status']}` by `{rv['superseded_by']}`")
+                            st.markdown("**Action Items**")
+                            for a in bk["action_items"]:
+                                st.markdown(f"- `{a['span_id']}` **Owner:** `{a['owner']}` | **Deadline:** `{a['deadline']}` — {a['text']}")
+                            st.markdown("**Risks**")
+                            for rk in bk["risks"]:
+                                st.markdown(f"- ⚠️ `{rk['span_id']}` [{rk['speaker']}]: {rk['text']}")
+                        st.download_button(
+                            "Download Meeting Minutes & Predictions (JSON)",
+                            data=json.dumps(res, indent=2, ensure_ascii=False),
+                            file_name="unseen_meeting_minutes.json",
+                            mime="application/json",
+                        )
+            except Exception as exc:
+                st.error(f"Malformed meeting input: {exc}")

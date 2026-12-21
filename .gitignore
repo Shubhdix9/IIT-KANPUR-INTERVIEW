@@ -5,5 +5,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 
-# Large model checkpoints (exceed GitHub 100MB file limit; reproducible via scripts/)
+# Large model checkpoints & submission archives (exceed GitHub 100MB file limit)
 artifacts/models/
+*.zip

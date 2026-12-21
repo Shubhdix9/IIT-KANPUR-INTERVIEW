@@ -51,6 +51,14 @@ streamlit run app.py
 ```
 Use the sidebar **Active Client Matter** (`Client A (matter-a)` / `Client B (matter-b)`), **Client A Active Reply Version** (`response_v1.pdf` / `response_v2.pdf`), and **Reset Demo State** button to reset session caches and version state at any time.
 
+## 5. Testing with Unseen / Private Datasets (UI & CLI)
+- **UI (Tab 6 — Live Unseen Data Evaluator):** Upload any unseen `.pdf`, `.jsonl`/`.csv` queries or claims, dual conflicting PDFs, or `.txt`/`.jsonl` meeting transcripts; outputs auto-score if gold labels are present and download as JSON without modifying `data/` or `artifacts/`.
+- **CLI (`scripts/predict_unseen.py`):**
+  - PDF OCR & NER: `python -m scripts.predict_unseen --pdf <file.pdf> --page 1`
+  - Batch Queries (+ INT8): `python -m scripts.predict_unseen --queries <queries.jsonl> --use-int8`
+  - Dual PDFs / Claims: `python -m scripts.predict_unseen --compare-pdfs <a.pdf> <b.pdf> --claims <claims.jsonl>`
+  - Meeting Transcript: `python -m scripts.predict_unseen --meeting <transcript.txt>`
+
 ## 5. Assumptions, Reused Libraries & AI Assistance
 - **OCR choice:** Used pure-Python `easyocr==1.7.2` (with optional `pytesseract` fallback if `tesseract` binary is present) to avoid source-compiling 25 Homebrew C++ dependencies on Intel macOS.
 - **Reused libraries:** `PyMuPDF (fitz)`, `easyocr`, `rank-bm25`, `sentence-transformers`, `transformers`, `torch`, `networkx`, `scikit-learn`, `streamlit`, `psutil`, `pytest`.

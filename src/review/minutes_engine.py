@@ -16,9 +16,37 @@ DATE_OR_DEADLINE_RE = re.compile(
     re.IGNORECASE,
 )
 CANCEL_OR_REVISE_RE = re.compile(
-    r"\b(?:instead\s+of|cancel(?:led)?|supersed(?:e|ed|ing)|revise[d]?|hold\s+off|on\s+hold|not\s+agreed\s+to|not\s+authorised|replace[d]?\s+by|dropped|no\s+longer)\b",
+    r"\b(?:instead\s+of|cancel(?:led)?|supersed(?:e|ed|ing)|defer(?:red|ring)?|postpone[d]?|hold\s+off|on\s+hold|not\s+agreed\s+to|not\s+authorised|replace[d]?\s+by|dropped|withdraw|do\s+not\s+file|abandon)\b",
     re.IGNORECASE,
 )
+OBJECTION_OR_WARNING_RE = re.compile(r"\b(?:hold\s+on|risks?|adverse\s+costs|without\s+proof)\b", re.IGNORECASE)
+
+
+def apply_chronological_state_tracker(enriched: list[dict[str, Any]], role_key: str = "predicted_role") -> None:
+    """Resolve revised/cancelled commitments chronologically without cancelling warnings or document-edit actions."""
+    for idx, item in enumerate(enriched):
+        role = item[role_key]
+        if role not in {"DECISION", "RECOMMENDATION", "ACTION_ITEM"}:
+            continue
+        if not CANCEL_OR_REVISE_RE.search(item["text"]):
+            continue
+        # Document-editing actions (e.g. "I will revise the draft") do not cancel decisions unless explicit cancel verbs appear
+        if role == "ACTION_ITEM" and not re.search(r"\b(?:cancel|drop|defer|withdraw|abandon|do\s+not\s+file)\b", item["text"], re.IGNORECASE):
+            continue
+
+        item_words = {w.lower() for w in re.findall(r"[A-Za-z0-9]{4,}", item["text"])}
+        for prev_idx in range(idx - 1, -1, -1):
+            prev = enriched[prev_idx]
+            prev_role = prev[role_key]
+            if prev_role not in {"DECISION", "ACTION_ITEM", "RECOMMENDATION"} or prev["status"] != "active":
+                continue
+            if OBJECTION_OR_WARNING_RE.search(prev["text"]):
+                continue
+            prev_words = {w.lower() for w in re.findall(r"[A-Za-z0-9]{4,}", prev["text"])}
+            if len(item_words & prev_words) >= 2:
+                prev["status"] = "rejected_or_deferred" if prev_role == "RECOMMENDATION" else "revised_or_cancelled"
+                prev["superseded_by"] = item["span_id"]
+                break
 
 
 def _infer_owner(span_text: str, speaker: str) -> str:
@@ -77,20 +105,7 @@ def generate_client_a_minutes(
             }
         )
 
-    # Chronological state tracker: detect later revisions/cancellations/rejections of earlier decisions, actions, or proposals
-    for idx, item in enumerate(enriched):
-        if item["predicted_role"] in {"DECISION", "ACTION_ITEM"} and CANCEL_OR_REVISE_RE.search(item["text"]):
-            item_words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", item["text"])}
-            # Look backward for the most recent active DECISION/ACTION_ITEM/RECOMMENDATION sharing topic keywords
-            for prev_idx in range(idx - 1, -1, -1):
-                prev = enriched[prev_idx]
-                if prev["predicted_role"] not in {"DECISION", "ACTION_ITEM", "RECOMMENDATION"} or prev["status"] != "active":
-                    continue
-                prev_words = {w.lower() for w in re.findall(r"[A-Za-z]{4,}", prev["text"])}
-                if len(item_words & prev_words) >= 2:
-                    prev["status"] = "rejected_or_deferred" if prev["predicted_role"] == "RECOMMENDATION" else "revised_or_cancelled"
-                    prev["superseded_by"] = item["span_id"]
-                    break
+    apply_chronological_state_tracker(enriched, role_key="predicted_role")
 
     buckets: dict[str, list[dict[str, Any]]] = {
         "material_statements": [],

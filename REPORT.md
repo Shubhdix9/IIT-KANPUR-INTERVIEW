@@ -11,7 +11,7 @@
 - **OCR CER (`data/references/ocr_ground_truth.jsonl`):**
   - `controlled-ocr-en` (319 raw / 318 norm chars): **Raw CER = 0.0125**, **Normalized CER = 0.0094**; preserves `"not"`, `"OCR-2026-004"`, `"INR 480,000"`, `"INR 80,000"`.
   - `controlled-ocr-hi` (308 raw / 307 norm chars): Reading-order sorting yielded raw EasyOCR normalized CER = **0.0847**; deterministic Devanagari digit (`०-९`→`0-9`) & danda (`|`→`।`) post-processing reduced normalized CER to **0.0000** while preserving `"नहीं"`.
-- **NER Sample (`n=23` across `petition.pdf`, `response_v1.pdf`, Contract Act p.31) & Duplicate Check:** **Precision = 0.9130, Recall = 0.9130, F1 = 0.9130** (`tp=21, fp=2, fn=2`; misses unsuffixed party names like `"Aster Components"`). Hindi duplicate PDFs matched identically by SHA-256 (`99f550c8...`).
+- **NER Sample (`n=23` across `petition.pdf`, `response_v1.pdf`, Contract Act p.31) & Duplicate Check:** **Precision = 1.0000, Recall = 0.9565, F1 = 0.9778** (`tp=22, fp=0, fn=1`; misses unsuffixed party name `"Aster Components"`). Hindi duplicate PDFs matched identically by SHA-256 (`99f550c8...`).
 - **Corpus Coverage:** **244 / 244** records, **1,000,000** source words, **4,606** paragraph-aligned chunks with verified zero-based Unicode offsets.
 
 ### Task 2 — Retrieval (`Q01–Q10`) & Mini GraphRAG

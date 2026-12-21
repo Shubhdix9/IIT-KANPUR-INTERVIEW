@@ -172,7 +172,7 @@ def check_claim(
             }
         slot_diffs.append({"slot": "amount", "claim_val": c_amts[0], "evidence_val": e_amts[0], "match": True})
 
-    # 5. Polarity / negation / dispute contradiction
+    # 5. Polarity / negation / dispute contradiction (general legal polarity inversion)
     if ("agree" in c_low or "voluntary" in c_low) and any(k in e_low for k in ("disputes", "denies", "not voluntary")):
         slot_diffs.append(
             {"slot": "polarity", "claim_val": "parties_agree_voluntary", "evidence_val": "disputes_and_denies", "match": False}
@@ -183,24 +183,86 @@ def check_claim(
             "slot_diffs": slot_diffs,
             "permission_blocked": False,
         }
-    if any(k in c_low for k in ("paid", "received", "settled")) and any(
-        k in e_low for k in ("no payment was made", "denies receiving", "not paid")
-    ):
+
+    neg_cues_re = re.compile(r"\b(?:did\s+not|does\s+not|do\s+not|not|never|no\s+payment|no\s+legal|cannot|denies)\b", re.IGNORECASE)
+    c_has_neg = bool(neg_cues_re.search(claim))
+    e_has_neg = bool(neg_cues_re.search(ev_text))
+    if c_has_neg != e_has_neg and not any(k in c_low for k in ("asserts", "says", "states", "claimed")):
         slot_diffs.append(
-            {"slot": "polarity", "claim_val": "payment_made", "evidence_val": "payment_denied_or_none", "match": False}
+            {
+                "slot": "polarity",
+                "claim_val": "negative" if c_has_neg else "affirmative",
+                "evidence_val": "negative" if e_has_neg else "affirmative",
+                "match": False,
+            }
         )
         return {
             "decision": "unsupported",
-            "reason": "Negation contradiction: claim asserts payment occurred, whereas cited evidence denies receiving or states no payment was made.",
+            "reason": "Polarity contradiction: claim and cited passage have opposite negation/affirmative polarity.",
             "slot_diffs": slot_diffs,
             "permission_blocked": False,
         }
 
-    # 6. Check party assertion match
-    if any(k in c_low for k in ("asserts", "says", "states", "claimed")) and (c_amts or c_dates):
+    # 6. General Payer / Subject Entity Alignment before payment verbs
+    subj_pat = re.compile(
+        r"(?:(?:The|the)\s+)?([A-Z][A-Za-z0-9.\-]+(?:\s+[A-Z][A-Za-z0-9.\-]+){0,4})(?:\s*\(([A-Z][A-Za-z0-9.\-\s]+)\))?\s+(?:paid|remitted|transferred|deposited)"
+    )
+    c_subj_m = subj_pat.search(claim)
+    e_subj_m = subj_pat.search(ev_text)
+    if c_subj_m and e_subj_m:
+        generic_roles = {
+            "respondent", "claimant", "petitioner", "defendant", "plaintiff",
+            "party", "employer", "contractor", "buyer", "seller",
+        }
+        claimant_side = {"claimant", "petitioner", "plaintiff"}
+        respondent_side = {"respondent", "defendant"}
+
+        def _parse_actor(m: re.Match[str]) -> tuple[str | None, str | None]:
+            main_txt = m.group(1).strip()
+            paren_txt = m.group(2).strip() if m.group(2) else None
+            main_low = main_txt.lower()
+            if main_low in generic_roles:
+                return main_low, paren_txt
+            return None, main_txt
+
+        c_role, c_named = _parse_actor(c_subj_m)
+        e_role, e_named = _parse_actor(e_subj_m)
+
+        # (a) Both sides have named entities and they conflict
+        if c_named and e_named:
+            c_toks = {t.lower() for t in re.findall(r"[A-Za-z]{3,}", c_named) if t.lower() not in {"the", "pvt", "ltd"}}
+            e_toks = {t.lower() for t in re.findall(r"[A-Za-z]{3,}", e_named) if t.lower() not in {"the", "pvt", "ltd"}}
+            if c_toks and e_toks and not (c_toks & e_toks):
+                slot_diffs.append(
+                    {"slot": "actor_subject", "claim_val": c_named, "evidence_val": e_named, "match": False}
+                )
+                return {
+                    "decision": "unsupported",
+                    "reason": f"Subject/actor mismatch: claim names '{c_named}' while cited passage names '{e_named}'.",
+                    "slot_diffs": slot_diffs,
+                    "permission_blocked": False,
+                }
+        # (b) Both sides use explicit opposite procedural roles
+        if c_role and e_role:
+            opp = (c_role in claimant_side and e_role in respondent_side) or (
+                c_role in respondent_side and e_role in claimant_side
+            )
+            if opp:
+                slot_diffs.append(
+                    {"slot": "actor_role", "claim_val": c_role, "evidence_val": e_role, "match": False}
+                )
+                return {
+                    "decision": "unsupported",
+                    "reason": f"Procedural role mismatch: claim states '{c_role}' while cited passage states '{e_role}'.",
+                    "slot_diffs": slot_diffs,
+                    "permission_blocked": False,
+                }
+
+    # 7. Direct Slot Support: if amount and/or date slots were extracted and all matched without conflict
+    if slot_diffs and all(d["match"] for d in slot_diffs):
         return {
             "decision": "supported",
-            "reason": "Claim accurately attributes the stated amount/date as a party assertion matching the cited passage.",
+            "reason": "All extracted slots (amount/date) match the cited passage with consistent polarity and actor.",
             "slot_diffs": slot_diffs,
             "permission_blocked": False,
         }
