@@ -32,8 +32,12 @@ def postprocess_legal_ocr_text(text: str, language: str) -> str:
     if language != "hi":
         return text
     out = text.translate(DEVANAGARI_TO_ASCII_DIGITS)
-    # Fix common OCR 'O' inside 4-digit year/reference codes (e.g., 2O26 -> 2026)
-    out = re.sub(r"(?<=\d)O(?=\d)", "0", out)
+    # Fix common OCR 'O' inside numeric tokens (e.g., 2O26 -> 2026, 85,OO0 -> 85,000)
+    out = re.sub(r"(?<=\d,)O(?=[\dO])", "0", out)
+    out = re.sub(r"(?<=\d)O(?=[\dO])", "0", out)
+    out = re.sub(r"(?<=0)O(?=[\d,])", "0", out)
+    # Rejoin OCR-split Indian currency digit groups (e.g., "Rs. 7 85,000" -> "Rs. 7,85,000")
+    out = re.sub(r"((?:INR|Rs[.:]?|₹)\s*\d{1,2})\s+(\d{2,3},\d{3})", r"\1,\2", out)
     # Replace pipe '|' or stray 'I' immediately after Devanagari text with Hindi danda '।'
     out = re.sub(r"([\u0900-\u097f0-9])\|", r"\1।", out)
     out = re.sub(r"([\u0900-\u097f])I(?=\s|$)", r"\1।", out)

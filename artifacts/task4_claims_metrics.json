@@ -159,8 +159,8 @@
         "slot_diffs": [
           {
             "slot": "amount",
-            "claim_val": "80000",
-            "evidence_val": "80000",
+            "claim_val": "INR 80000",
+            "evidence_val": "INR 80000",
             "match": true
           }
         ]
@@ -203,8 +203,8 @@
           },
           {
             "slot": "amount",
-            "claim_val": "480000",
-            "evidence_val": "480000",
+            "claim_val": "INR 480000",
+            "evidence_val": "INR 480000",
             "match": true
           }
         ]
@@ -266,8 +266,8 @@
           },
           {
             "slot": "amount",
-            "claim_val": "480000",
-            "evidence_val": "480000",
+            "claim_val": "INR 480000",
+            "evidence_val": "INR 480000",
             "match": true
           }
         ]
