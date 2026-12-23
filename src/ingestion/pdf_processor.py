@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 import unicodedata
@@ -14,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 _EASYOCR_READERS: dict[tuple[str, ...], Any] = {}
+_OCR_PAGE_BOXES_CACHE: dict[tuple[str, int], tuple[list[tuple[list[list[float]], str]], tuple[int, int]]] = {}
 
 
 def _get_easyocr_reader(langs: tuple[str, ...]) -> Any:
@@ -203,6 +205,8 @@ def process_pdf_page(
     if not pdf_path.exists():
         raise FileNotFoundError(f"PDF not found: {pdf_path}")
 
+    file_key = hashlib.sha256(pdf_path.read_bytes()).hexdigest()[:16]
+
     with fitz.open(pdf_path) as doc:
         if page_number < 1 or page_number > len(doc):
             raise IndexError(f"Page {page_number} out of range (1..{len(doc)}) for {pdf_path.name}")
@@ -216,7 +220,10 @@ def process_pdf_page(
         if need_ocr:
             pix = page.get_pixmap(dpi=dpi)
             img = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-            ocr_text, _ = _run_ocr_on_image(img, language)
+            ocr_text, ocr_boxes = _run_ocr_on_image(img, language)
+            if len(_OCR_PAGE_BOXES_CACHE) >= 128:
+                _OCR_PAGE_BOXES_CACHE.pop(next(iter(_OCR_PAGE_BOXES_CACHE)))
+            _OCR_PAGE_BOXES_CACHE[(file_key, page_number)] = (ocr_boxes, img.size)
 
     if force_ocr:
         method_used = "ocr"
@@ -285,20 +292,29 @@ def render_highlighted_page(
                 box = [rect.x0 * scale, rect.y0 * scale, rect.x1 * scale, rect.y1 * scale]
                 draw.rectangle(box, fill=(255, 235, 59, 110), outline=(245, 158, 11, 220), width=2)
 
-        # Fallback for scanned image-only PDFs using EasyOCR word/line boxes
+        # Fallback ONLY for scanned/corrupted image PDFs (never run OCR on native-text pages when a phrase is absent)
         if not matched_any and phrases:
-            _, ocr_boxes = _run_ocr_on_image(base.convert("RGB"), language="en")
-            targets = {tok.lower().strip(".,:;()[]") for p in phrases for tok in p.split() if len(tok) > 2}
-            for bbox, text in ocr_boxes:
-                words_in_box = {w.lower().strip(".,:;()[]") for w in text.split()}
-                if words_in_box & targets:
-                    xs = [pt[0] for pt in bbox]
-                    ys = [pt[1] for pt in bbox]
-                    draw.rectangle(
-                        [min(xs), min(ys), max(xs), max(ys)],
-                        fill=(255, 235, 59, 110),
-                        outline=(245, 158, 11, 220),
-                        width=2,
-                    )
+            file_key = hashlib.sha256(pdf_path.read_bytes()).hexdigest()[:16]
+            cached = _OCR_PAGE_BOXES_CACHE.get((file_key, page_number))
+            if cached is not None or len((page.get_text("text") or "").strip()) < 20:
+                if cached is not None:
+                    ocr_boxes, (src_w, src_h) = cached
+                    sx = base.width / max(src_w, 1)
+                    sy = base.height / max(src_h, 1)
+                else:
+                    _, ocr_boxes = _run_ocr_on_image(base.convert("RGB"), language="en")
+                    sx = sy = 1.0
+                targets = {tok.lower().strip(".,:;()[]") for p in phrases for tok in p.split() if len(tok) > 2}
+                for bbox, text in ocr_boxes:
+                    words_in_box = {w.lower().strip(".,:;()[]") for w in text.split()}
+                    if words_in_box & targets:
+                        xs = [pt[0] * sx for pt in bbox]
+                        ys = [pt[1] * sy for pt in bbox]
+                        draw.rectangle(
+                            [min(xs), min(ys), max(xs), max(ys)],
+                            fill=(255, 235, 59, 110),
+                            outline=(245, 158, 11, 220),
+                            width=2,
+                        )
 
         return Image.alpha_composite(base, overlay).convert("RGB")

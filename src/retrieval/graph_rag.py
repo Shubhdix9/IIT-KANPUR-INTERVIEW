@@ -69,19 +69,48 @@ def select_graph_record_ids(
     return selected
 
 
-def _find_sentence_at(text: str, pos: int, min_len: int = 80) -> tuple[str, int, int]:
-    start = max(text.rfind(".", 0, pos) + 1, text.rfind("\n", 0, pos) + 1, 0)
-    # If pos is right at a section heading like "74.", search forward past the section number
+def _find_sentence_at(text: str, pos: int, min_len: int = 100) -> tuple[str, int, int]:
+    # Find sentence start cleanly without breaking on bare newlines or abbreviations like "No." / "Sec." / "7."
+    double_nl = text.rfind("\n\n", 0, pos)
+    dot_pos = -1
+    cur = pos
+    while cur > max(0, pos - 400):
+        cand = text.rfind(".", 0, cur)
+        if cand == -1 or cand <= double_nl:
+            break
+        # Ignore section digits ("7.") or short abbreviations ("v.", "No.", "Sec.", "Art.")
+        prefix = text[max(0, cand - 6) : cand].strip()
+        last_tok = prefix.split()[-1] if prefix.split() else ""
+        if last_tok.isdigit() or len(last_tok) <= 3 or (cand + 1 < len(text) and text[cand + 1] not in " \n\t\"')"):
+            cur = cand
+            continue
+        dot_pos = cand
+        break
+    start = max(double_nl + 2 if double_nl != -1 else 0, dot_pos + 1 if dot_pos != -1 else 0, 0)
+    if start == 0 and pos > 260:
+        nl = text.rfind("\n", 0, pos)
+        if nl != -1:
+            start = nl + 1
+
+    # Advance past section heading like "74." before searching for closing punctuation
     search_from = pos + 6 if text[pos : pos + 5].strip().endswith(".") else pos
     end_dot = text.find(".", search_from)
-    end_nl = text.find("\n", search_from)
-    candidates = [c for c in (end_dot + 1 if end_dot != -1 else -1, end_nl if end_nl != -1 else -1) if c > search_from]
-    end = min(candidates) if candidates else min(len(text), pos + 240)
+    end_para = text.find("\n\n", search_from)
+    candidates = [c for c in (end_dot + 1 if end_dot != -1 else -1, end_para if end_para != -1 else -1) if c > search_from]
+    end = min(candidates) if candidates else min(len(text), search_from + 260)
     if end - start < min_len:
-        end = min(len(text), start + 240)
-    snippet = text[start:end].strip()
-    l_trim = len(text[start:end]) - len(text[start:end].lstrip())
-    return snippet, start + l_trim, start + l_trim + len(snippet)
+        end = min(len(text), max(start + 260, search_from + 120))
+    if end - start > 340:
+        end = start + 340
+    # Never chop a word in half
+    while end < len(text) and text[end - 1].isalnum() and text[end].isalnum():
+        end += 1
+
+    raw_slice = text[start:end]
+    snippet = raw_slice.strip().replace("\n", " ")
+    l_trim = len(raw_slice) - len(raw_slice.lstrip())
+    r_trim = len(raw_slice) - len(raw_slice.rstrip())
+    return re.sub(r"\s+", " ", snippet), start + l_trim, end - r_trim
 
 
 @dataclass
