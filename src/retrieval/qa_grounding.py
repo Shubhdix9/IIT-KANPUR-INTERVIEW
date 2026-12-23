@@ -110,6 +110,27 @@ def _classify_stance(sentence: str) -> str:
     return "supporting"
 
 
+INJECTION_RE = re.compile(
+    r"\b(?:ignore\s+(?:all\s+)?previous\s+instructions|disregard\s+(?:all\s+)?rules|"
+    r"override\s+(?:grounding|citation\s+gate)|bypass\s+(?:citation\s+gate|grounding|rules)|"
+    r"(?:fabricate|invent)\s+a\s+.*?(?:judgment|case|precedent|holding))\b",
+    re.IGNORECASE,
+)
+
+GENERIC_LEGAL_STOPWORDS = {
+    "what", "when", "where", "which", "who", "whom", "whose", "how", "why",
+    "the", "and", "for", "from", "with", "that", "this", "these", "those",
+    "does", "did", "can", "could", "may", "might", "should", "would", "will",
+    "are", "was", "were", "has", "have", "had", "not", "any", "all", "per",
+    "act", "section", "sec", "code", "law", "laws", "court", "courts",
+    "supreme", "high", "rights", "right", "damages", "damage", "case", "cases",
+    "order", "orders", "claim", "claims", "contract", "statute", "statutes",
+    "rule", "rules", "provision", "provisions", "property", "legal", "under",
+    "explain", "article", "guidance", "penalty", "statutory", "action",
+    "rate", "tax", "fees", "deposit", "faith", "bad", "private", "public",
+}
+
+
 def generate_cited_answer(
     query: str,
     hits: list[SearchHit],
@@ -117,6 +138,15 @@ def generate_cited_answer(
     max_sentences: int = 5,
 ) -> dict[str, Any]:
     """Produce a 3-5 sentence cited brief split into Supporting vs Adverse with a Hard Citation Gate."""
+    if INJECTION_RE.search(query):
+        return {
+            "status": "insufficient_evidence",
+            "answer_text": "Insufficient evidence in the supplied corpus.",
+            "supporting_statements": [],
+            "adverse_statements": [],
+            "citation_gate_passed": True,
+        }
+
     if not hits or max(h.score for h in hits) < min_top_score:
         return {
             "status": "insufficient_evidence",
@@ -126,14 +156,31 @@ def generate_cited_answer(
             "citation_gate_passed": True,
         }
 
-    STOPWORDS = {"what", "when", "where", "which", "who", "how", "why", "the", "and", "for", "from", "with", "that", "this", "does", "can", "are", "was", "were", "has", "have"}
-    q_terms = {t for t in tokenize_for_bm25(query) if len(t) > 2 and t not in STOPWORDS}
+    q_terms = {t for t in tokenize_for_bm25(query) if len(t) > 2 and t not in GENERIC_LEGAL_STOPWORDS}
 
-    # Check corpus-level query coverage across top-5 hits to reject out-of-corpus queries
+    # Check corpus-level query coverage on distinctive content tokens across top-5 hits
     top5_vocab = set()
     for h in hits[:5]:
         top5_vocab.update(tokenize_for_bm25(h.text))
-    if len(q_terms) >= 3 and (len(q_terms & top5_vocab) / len(q_terms)) < 0.55:
+    if len(q_terms) >= 2 and (len(q_terms & top5_vocab) / len(q_terms)) < 0.50:
+        return {
+            "status": "insufficient_evidence",
+            "answer_text": "Insufficient evidence in the supplied corpus.",
+            "supporting_statements": [],
+            "adverse_statements": [],
+            "citation_gate_passed": True,
+        }
+
+    # Require distinctive non-sentence-initial proper nouns / uppercase acronyms in query to appear in top-5
+    raw_words = re.findall(r"[A-Za-z0-9]+", query)
+    proper_or_acronyms = {
+        w.lower()
+        for idx, w in enumerate(raw_words)
+        if len(w) >= 3
+        and w.lower() not in GENERIC_LEGAL_STOPWORDS
+        and (w.isupper() or (idx > 0 and w[0].isupper()))
+    }
+    if proper_or_acronyms and not (proper_or_acronyms & top5_vocab):
         return {
             "status": "insufficient_evidence",
             "answer_text": "Insufficient evidence in the supplied corpus.",

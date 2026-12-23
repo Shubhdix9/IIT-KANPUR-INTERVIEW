@@ -97,7 +97,7 @@ CRITICAL_NEGATION_RE = re.compile(
     re.IGNORECASE,
 )
 CRITICAL_AMOUNT_RE = re.compile(
-    r"(?:INR|Rs[.:]?|₹)\s*\d+(?:,\d+)*(?:\.\d+)?|\b\d{1,3}(?:,\d{2,3})+(?:\.\d+)?\b",
+    r"(?:INR|Rs[.:]?|₹|USD|EUR|GBP|\$|€|£)\s*\d+(?:,\d+)*(?:\.\d+)?|\b\d{1,3}(?:,\d{2,3})+(?:\.\d+)?\b",
     re.IGNORECASE,
 )
 CRITICAL_DATE_RE = re.compile(

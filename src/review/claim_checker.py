@@ -15,7 +15,20 @@ CURRENCY_SCALE_RE = re.compile(
 )
 PERCENT_RE = re.compile(r"\b(\d+(?:\.\d+)?)\s*%")
 ACT_NAME_RE = re.compile(
-    r"\b([A-Z][A-Za-z]+(?:\s+(?:and|of|the|[A-Z][A-Za-z]+)){0,6}\s+(?:Act|Code))\b"
+    r"\b(?:Code\s+of\s+(?:Civil|Criminal)\s+Procedure|"
+    r"[A-Z][A-Za-z]+(?:\s+(?:and|of|the|[A-Z][A-Za-z]+)){0,6}\s+(?:Act|Code))\b"
+)
+SECTION_NUM_RE = re.compile(r"\bSection\s+(\d+[A-Za-z]?)\b", re.IGNORECASE)
+JUDICIAL_HOLDING_RE = re.compile(
+    r"\b(?:(?:supreme\s+court|high\s+court|the\s+court|court|arbitral\s+tribunal|tribunal|arbitrator|judicial\s+finding)\s+"
+    r"(?:held|ruled|ordered|decreed|adjudged|found|concluded|directed|awarded|decided|confirmed)|"
+    r"establishes)\b",
+    re.IGNORECASE,
+)
+PARTY_CONTENTION_RE = re.compile(
+    r"\b(?:(?:petitioner|respondent|claimant|plaintiff|defendant|counsel|party|it|the\s+reply|statement\s+of\s+claim|draft\s+minutes)\s*"
+    r"(?:'s\s+counsel\s+)?(?:says|states|claimed|argued|contended|asserted|alleged|submitted|pleaded|sought|prayed|maintained|testified|noted|requested))\b",
+    re.IGNORECASE,
 )
 
 
@@ -107,14 +120,8 @@ def check_claim(
     slot_diffs: list[dict[str, Any]] = []
 
     # 2. Attribution / authority slot (party assertion vs court finding / unconditional fact)
-    claim_claims_court = any(
-        k in c_low
-        for k in ("the court found", "court held", "tribunal ruled", "arbitrator awarded", "establishes")
-    )
-    ev_is_party_assertion = any(
-        k in e_low
-        for k in ("petitioner says", "respondent says", "respondent claimed", "claimant states", "it states", "the reply says")
-    )
+    claim_claims_court = bool(JUDICIAL_HOLDING_RE.search(claim))
+    ev_is_party_assertion = bool(PARTY_CONTENTION_RE.search(ev_text))
     if claim_claims_court and ev_is_party_assertion:
         slot_diffs.append(
             {
@@ -236,14 +243,16 @@ def check_claim(
     # 4b. Percentage parity
     c_pcts = PERCENT_RE.findall(claim)
     e_pcts = PERCENT_RE.findall(ev_text)
-    if c_pcts and e_pcts and set(c_pcts) != set(e_pcts):
-        slot_diffs.append({"slot": "percentage", "claim_val": f"{c_pcts[0]}%", "evidence_val": f"{e_pcts[0]}%", "match": False})
-        return {
-            "decision": "unsupported",
-            "reason": f"Percentage mismatch: Claim states '{c_pcts[0]}%' != Cited evidence states '{e_pcts[0]}%'.",
-            "slot_diffs": slot_diffs,
-            "permission_blocked": False,
-        }
+    if c_pcts and e_pcts:
+        if set(c_pcts) != set(e_pcts):
+            slot_diffs.append({"slot": "percentage", "claim_val": f"{c_pcts[0]}%", "evidence_val": f"{e_pcts[0]}%", "match": False})
+            return {
+                "decision": "unsupported",
+                "reason": f"Percentage mismatch: Claim states '{c_pcts[0]}%' != Cited evidence states '{e_pcts[0]}%'.",
+                "slot_diffs": slot_diffs,
+                "permission_blocked": False,
+            }
+        slot_diffs.append({"slot": "percentage", "claim_val": f"{c_pcts[0]}%", "evidence_val": f"{e_pcts[0]}%", "match": True})
 
     # 4c. Temporal & Quantitative Direction Polarity
     t_before = re.compile(r"\b(?:before|prior\s+to|earlier\s+than)\b", re.IGNORECASE)
@@ -287,6 +296,18 @@ def check_claim(
                 "slot_diffs": slot_diffs,
                 "permission_blocked": False,
             }
+        c_secs = {s.lower() for s in SECTION_NUM_RE.findall(claim)}
+        e_secs = {s.lower() for s in SECTION_NUM_RE.findall(ev_text)}
+        if c_secs and e_secs and c_secs != e_secs:
+            slot_diffs.append({"slot": "section", "claim_val": sorted(c_secs)[0], "evidence_val": sorted(e_secs)[0], "match": False})
+            return {
+                "decision": "unsupported",
+                "reason": f"Section mismatch: Claim cites Section '{sorted(c_secs)[0]}' != Cited evidence cites Section '{sorted(e_secs)[0]}'.",
+                "slot_diffs": slot_diffs,
+                "permission_blocked": False,
+            }
+        if c_act_toks & e_act_toks:
+            slot_diffs.append({"slot": "statute_act", "claim_val": c_acts[0], "evidence_val": e_acts[0], "match": True})
 
     # 5. Polarity / negation / dispute contradiction (general legal polarity inversion)
     if ("agree" in c_low or "voluntary" in c_low) and any(k in e_low for k in ("disputes", "denies", "not voluntary")):
@@ -300,7 +321,10 @@ def check_claim(
             "permission_blocked": False,
         }
 
-    neg_cues_re = re.compile(r"\b(?:did\s+not|does\s+not|do\s+not|not|never|no\s+payment|no\s+legal|cannot|denies)\b", re.IGNORECASE)
+    neg_cues_re = re.compile(
+        r"\b(?:did\s+not|does\s+not|do\s+not|not|never|no\s+payment|no\s+legal|cannot|denies|without\s+any|under\s+protest)\b",
+        re.IGNORECASE,
+    )
     c_has_neg = bool(neg_cues_re.search(claim))
     e_has_neg = bool(neg_cues_re.search(ev_text))
     if c_has_neg != e_has_neg and not any(k in c_low for k in ("asserts", "says", "states", "claimed")):
@@ -319,19 +343,28 @@ def check_claim(
             "permission_blocked": False,
         }
 
-    # 6. General Payer / Subject Entity Alignment before payment verbs
+    # 6. General Payer / Subject Entity Alignment before legal/payment action verbs
     subj_pat = re.compile(
-        r"(?:(?:The|the)\s+)?([A-Z][A-Za-z0-9.\-]+(?:\s+[A-Z][A-Za-z0-9.\-]+){0,4})(?:\s*\(([A-Z][A-Za-z0-9.\-\s]+)\))?\s+(?:paid|remitted|transferred|deposited)"
+        r"(?:(?:The|the)\s+)?([A-Z][A-Za-z0-9.\-]+(?:\s+[A-Z][A-Za-z0-9.\-]+){0,4})(?:\s*\(([A-Z][A-Za-z0-9.\-\s]+)\))?\s+"
+        r"(?:paid|remitted|transferred|deposited|disbursed|released|settled|supplied|delivered|waived|received|served|issued|terminated|invoked|breached|signed|executed|accepted|rejected|withheld|deducted)"
     )
     c_subj_m = subj_pat.search(claim)
     e_subj_m = subj_pat.search(ev_text)
     if c_subj_m and e_subj_m:
         generic_roles = {
             "respondent", "claimant", "petitioner", "defendant", "plaintiff",
-            "party", "employer", "contractor", "buyer", "seller",
+            "party", "employer", "owner", "client", "contractor", "supplier",
+            "buyer", "purchaser", "seller", "vendor",
+            "lessor", "landlord", "lessee", "tenant",
+            "lender", "creditor", "borrower", "debtor",
         }
-        claimant_side = {"claimant", "petitioner", "plaintiff"}
-        respondent_side = {"respondent", "defendant"}
+        opposite_pairs = [
+            ({"claimant", "petitioner", "plaintiff"}, {"respondent", "defendant"}),
+            ({"buyer", "purchaser"}, {"seller", "vendor"}),
+            ({"employer", "owner", "client"}, {"contractor", "supplier"}),
+            ({"lessor", "landlord"}, {"lessee", "tenant"}),
+            ({"lender", "creditor"}, {"borrower", "debtor"}),
+        ]
 
         def _parse_actor(m: re.Match[str]) -> tuple[str | None, str | None]:
             main_txt = m.group(1).strip()
@@ -358,10 +391,11 @@ def check_claim(
                     "slot_diffs": slot_diffs,
                     "permission_blocked": False,
                 }
-        # (b) Both sides use explicit opposite procedural roles
+        # (b) Both sides use explicit opposite procedural/contractual roles
         if c_role and e_role:
-            opp = (c_role in claimant_side and e_role in respondent_side) or (
-                c_role in respondent_side and e_role in claimant_side
+            opp = any(
+                (c_role in side_a and e_role in side_b) or (c_role in side_b and e_role in side_a)
+                for side_a, side_b in opposite_pairs
             )
             if opp:
                 slot_diffs.append(

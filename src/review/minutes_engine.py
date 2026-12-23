@@ -16,7 +16,7 @@ DATE_OR_DEADLINE_RE = re.compile(
     re.IGNORECASE,
 )
 CANCEL_OR_REVISE_RE = re.compile(
-    r"\b(?:instead\s+of|cancel(?:led)?|supersed(?:e|ed|ing)|defer(?:red|ring)?|postpone[d]?|hold\s+off|on\s+hold|not\s+agreed\s+to|not\s+authorised|replace[d]?\s+by|dropped|withdraw|do\s+not\s+file|abandon)\b",
+    r"\b(?:instead\s+of|cancel(?:led)?|supersed(?:e|ed|ing)|defer(?:red|ring)?|postpone[d]?|hold\s+off|on\s+hold|not\s+agreed\s+to|not\s+authorised|replace[d]?\s+by|drop(?:ped)?|scrap(?:ped)?|shelve[d]?|abort(?:ed)?|halt(?:ed)?|call\s+off|withdraw|do\s+not\s+file|abandon)\b",
     re.IGNORECASE,
 )
 OBJECTION_OR_WARNING_RE = re.compile(r"\b(?:hold\s+on|risks?|adverse\s+costs|without\s+proof)\b", re.IGNORECASE)
@@ -31,7 +31,7 @@ def apply_chronological_state_tracker(enriched: list[dict[str, Any]], role_key: 
         if not CANCEL_OR_REVISE_RE.search(item["text"]):
             continue
         # Document-editing actions (e.g. "I will revise the draft") do not cancel decisions unless explicit cancel verbs appear
-        if role == "ACTION_ITEM" and not re.search(r"\b(?:cancel|drop|defer|withdraw|abandon|do\s+not\s+file)\b", item["text"], re.IGNORECASE):
+        if role == "ACTION_ITEM" and not re.search(r"\b(?:cancel|drop(?:ped)?|scrap(?:ped)?|shelve[d]?|abort(?:ed)?|halt(?:ed)?|call\s+off|defer|withdraw|abandon|do\s+not\s+file)\b", item["text"], re.IGNORECASE):
             continue
 
         item_words = {w.lower() for w in re.findall(r"[A-Za-z0-9]{4,}", item["text"])}
