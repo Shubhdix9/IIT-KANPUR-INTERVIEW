@@ -14,7 +14,7 @@ source .venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
-*Note on initial model downloads:* First-time runs download `easyocr` EN/HI weights (~100 MB), `BAAI/bge-small-en-v1.5` (~133 MB), `cross-encoder/ms-marco-MiniLM-L-6-v2` (~91 MB), and `distilbert-base-uncased` (~268 MB) from Hugging Face / EasyOCR. Once cached locally, the application runs fully offline.
+*Note on initial model downloads & included artifacts:* First-time runs download `easyocr` EN/HI weights (~100 MB), `BAAI/bge-small-en-v1.5` (~133 MB), `cross-encoder/ms-marco-MiniLM-L-6-v2` (~91 MB), and `distilroberta-base` (~318 MB) from Hugging Face / EasyOCR. Pre-built full-corpus indexes (`artifacts/indexes/`, 19 MB) and frozen checkpoints (`artifacts/models/reranker_pairwise_margin/`, `artifacts/models/reranker_pointwise_bce/`, each 88 MB; `artifacts/models/meeting_classifier/`, 318 MB) are included so the UI and evaluators run offline out of the box.
 
 ## 3. Reproduce Indexes, Models & Evaluations
 All scripts run from the repository root with `.venv` activated:
@@ -22,21 +22,23 @@ All scripts run from the repository root with `.venv` activated:
    ```bash
    python -m scripts.save_task1_metrics
    ```
-2. **Task 2 indexes (244 records / 1,000,000 words / 4,606 chunks; ~5.5 min on CPU):**
+2. **Task 2 indexes (244 records / 1,000,000 words / 4,606 chunks; ~5.8 min on CPU):**
    ```bash
    python -m scripts.build_indexes
    python -m scripts.eval_task2
    ```
-3. **Task 3 Reranker (72 hard-negative pairs, validation ablation, freeze both configs, eval Q01–Q10; ~5 min on CPU):**
+3. **Task 3 Reranker (134 checked hard-negative pairs across 15 questions & 15 train families, validation ablation, freeze both configs, eval Q01–Q10; ~5 min on CPU):**
    ```bash
    python -m scripts.mine_reranker_pairs
    python -m scripts.train_reranker
    ```
-4. **Task 4 Meeting Classifier & Claim Checker (80 train / 10 dev / 10 public_eval; ~45 min on CPU for 2 dev trials x 4 epochs):**
+   *Loading either saved reranker directly:* Instantiate `CrossEncoderReranker(ARTIFACTS_DIR / "models" / "reranker_pairwise_margin")` (validation-selected) or `CrossEncoderReranker(ARTIFACTS_DIR / "models" / "reranker_pointwise_bce")`, or toggle between both in **Tab 2 (Legal Research & GraphRAG)** of `app.py`.
+4. **Task 4 Meeting Classifier (`distilroberta-base`) & Claim Checker (80 train / 10 dev / 10 public_eval; ~45 min on CPU for dev tuning trials):**
    ```bash
    python -m scripts.train_meeting_model
    python -m scripts.eval_task4
    ```
+   *Loading saved meeting model directly:* `ContextualMeetingClassifier(ARTIFACTS_DIR / "models" / "meeting_classifier")`.
 5. **Task 5 Benchmarks, Scenario Checks, Invariant Suite & Handwritten Reference:**
    ```bash
    python -m scripts.profile_optimization
@@ -59,9 +61,9 @@ Use the sidebar **Active Client Matter** (`Client A (matter-a)` / `Client B (mat
   - Dual PDFs / Claims: `python -m scripts.predict_unseen --compare-pdfs <a.pdf> <b.pdf> --claims <claims.jsonl>`
   - Meeting Transcript: `python -m scripts.predict_unseen --meeting <transcript.txt>`
 
-## 5. Assumptions, Reused Libraries & AI Assistance
-- **OCR choice:** Used pure-Python `easyocr==1.7.2` (with optional `pytesseract` fallback if `tesseract` binary is present) to avoid source-compiling 25 Homebrew C++ dependencies on Intel macOS.
-- **Reused libraries:** `PyMuPDF (fitz)`, `easyocr`, `rank-bm25`, `sentence-transformers`, `transformers`, `torch`, `networkx`, `scikit-learn`, `streamlit`, `psutil`, `pytest`.
+## 6. Assumptions, Reused Libraries & AI Assistance
+- **OCR choice:** Used pure-Python `easyocr==1.7.2` (with optional `pytesseract` fallback if `tesseract` binary is present) to avoid source-compiling Homebrew C++ dependencies on Intel macOS.
+- **Reused libraries:** `PyMuPDF (fitz)`, `easyocr`, `Pillow`, `rank-bm25`, `sentence-transformers`, `transformers`, `torch`, `numpy<2`, `pyarrow<26`, `networkx`, `scikit-learn`, `streamlit`, `psutil`, `pytest`.
 - **AI assistance:** Used AI coding assistance for boilerplate scaffolding, test authoring, and documentation formatting; all datasets, metrics, leakage assertions, and model runs were executed and verified locally on the supplied data.
-- **Known limitations:** Raw EasyOCR Hindi outputs Devanagari numerals (`४,८०,०००`) and `|` instead of `।` (8.47% raw normalized CER after reading-order sorting), which deterministic legal Devanagari post-processing reduces to 0.0% while preserving `नहीं`. Task 3's 134-pair dataset uses `HEADNOTE`/`HELD` chunks as positives, boosting Document MRR@5 (`0.7833 -> 0.9333`) while occasionally favoring headnotes over deep body paragraphs.
-- **Test suites:** Run `python -m pytest -v tests/test_invariants.py tests/test_generalization.py` to verify all core invariants and unseen-format generalization tests.
+- **Known limitations:** Raw EasyOCR Hindi outputs Devanagari numerals (`४,८०,०००`) and `|` instead of `।` (8.47% raw normalized CER after reading-order sorting), which deterministic legal Devanagari post-processing reduces to 0.0% while preserving `नहीं`. Task 3's 134-pair dataset uses `HEADNOTE`/`HELD` chunks as positives, boosting Document MRR@5 (`0.7833 -> 0.9333`) while occasionally favoring headnotes over deep body paragraphs on `Q01`–`Q10`. Out-of-domain unseen meeting transcripts exhibit zero-shot domain shift (~0.57 Macro-F1 vs. `0.8513` on `public_eval`).
+- **Test suites:** Run `python -m pytest -v` (runs [test_invariants.py](tests/test_invariants.py), [test_generalization.py](tests/test_generalization.py), and [test_unseen_sandbox.py](tests/test_unseen_sandbox.py)).

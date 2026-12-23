@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import time
-from pathlib import Path
 from typing import Any
 
 from src.core.config import ARTIFACTS_DIR, EVAL_QUERIES_PATH, EVAL_REFS_PATH, MATTER_A_DIR

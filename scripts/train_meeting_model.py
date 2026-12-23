@@ -1,4 +1,4 @@
-"""Train and evaluate the 12-role contextual legal meeting classifier (DistilBERT)."""
+"""Train and evaluate the 12-role contextual legal meeting classifier (DistilRoBERTa)."""
 
 from __future__ import annotations
 
@@ -180,7 +180,7 @@ def main() -> None:
 
     y_eval = [ex["label_id"] for ex in eval_examples]
 
-    # 1. Initial baseline (freshly initialized 12-label head on distilbert-base-uncased, seed=42)
+    # 1. Initial baseline (freshly initialized 12-label head on distilroberta-base, seed=42)
     init_clf = ContextualMeetingClassifier(MEETING_MODEL_ID, seed=SEED)
     init_preds = init_clf.predict_batch(eval_examples)
     init_metrics = compute_macro_and_per_class(y_eval, init_preds, label_names)

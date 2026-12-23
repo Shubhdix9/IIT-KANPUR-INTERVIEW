@@ -1,4 +1,4 @@
-"""Contextual 12-role legal meeting span classifier (DistilBERT)."""
+"""Contextual 12-role legal meeting span classifier (DistilRoBERTa)."""
 
 from __future__ import annotations
 

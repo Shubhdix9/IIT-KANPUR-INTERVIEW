@@ -12,15 +12,13 @@ import streamlit as st
 from src.core.config import (
     ARTIFACTS_DIR,
     CLAIM_CHECKS_PATH,
-    CLIENT_A_MEETING_PATH,
-    EVAL_QUERIES_PATH,
     MATTER_A_DIR,
     MATTER_B_DIR,
     RAW_PDFS_DIR,
     load_required_inputs,
 )
 from src.core.diagnostics import profile_step
-from src.core.isolation import ClientIsolationError, IsolationGuard, NamespaceCache
+from src.core.isolation import IsolationGuard, NamespaceCache
 from src.ingestion.ner_extractor import extract_entities
 from src.ingestion.pdf_processor import process_pdf_page, render_highlighted_page
 from src.ingestion.version_store import VersionStore, sha256_bytes
